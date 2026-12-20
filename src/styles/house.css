@@ -73,6 +73,16 @@ header>*,footer>* {pointer-events:auto}
 .walls {background:white}
 .facade-target {position:absolute;inset:28% 12% 16%;pointer-events:auto;cursor:pointer;clip-path:polygon(0 34%,10% 0,20% 22%,41% 22%,50% 0,59% 22%,77% 22%,88% 0,100% 37%,100% 100%,0 100%)}
 .walking .facade-target {pointer-events:none}
+/* Drawing px: stands at the right edge of the path in front of the hedge,
+   door-centre x 1048, base y 884, 122 px tall. Inside every crop, phones included. */
+.mailbox {position:absolute;left:1008px;top:762px;width:84px;height:122px;pointer-events:auto;cursor:pointer;transition:translate .3s}
+.mailbox img {width:100%;height:100%;display:block}
+.mailbox::before {content:"";position:absolute;left:-14%;right:-30%;bottom:-5px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#1f1d1840,transparent);transition:scale .3s}
+.mailbox:hover {translate:0 -2px}
+.mailbox:hover::before {scale:.92}
+.walking .mailbox {pointer-events:none}
+.pin.mail {width:34px;height:34px}
+.pin.mail svg {width:17px;height:17px}
 .porch {
   opacity:0;
   mask-image:linear-gradient(90deg, transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent),

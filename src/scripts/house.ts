@@ -81,10 +81,12 @@ function draw() {
     porch.style.setProperty('--fade',fills?'0%':feather+'%');
     const faded=1-smoothstep(t,.005,.135);
     front.style.opacity=breeze.style.opacity=String(faded);
+    // About floats on the facade; Contact sits on the door of the post box
+    // beside the front path (drawing 1048, 837).
     pins.forEach((node,i)=>{
-      const x=center.x+(i?496:-496)*dx;
+      const x=center.x+(i?212:-496)*dx;
       node.style.left=clamp(x, width*.117, width*.883)+'px';
-      node.style.top=center.y-(portrait?135:i?207:180)*dx+'px';
+      node.style.top=center.y-(i ? -132 : portrait?135:180)*dx+'px';
     });
     enter.style.left=center.x+'px';
     enter.style.top=center.y+'px';
