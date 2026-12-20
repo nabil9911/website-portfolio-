@@ -26,8 +26,9 @@ header,footer {
   z-index:4; font-size:14px;
 }
 header {top:0;padding-top:max(2.8svh,env(safe-area-inset-top));padding-bottom:5svh;background:linear-gradient(var(--paper) 4%,#fffefae0 38%,transparent)}
-footer {bottom:0;padding-bottom:max(2.8svh,env(safe-area-inset-bottom));padding-top:8vh;background:linear-gradient(transparent,#fffefae6 53%,var(--paper) 94%)}
+footer {bottom:0;padding-bottom:max(2.8svh,env(safe-area-inset-bottom));padding-top:0;background:none}
 header>*,footer>* {pointer-events:auto}
+footer>* {background:#fffefae6;border-radius:50px;padding:0 12px;box-shadow:0 0 10px 4px #fffefad9}
 .signature {font:600 46px/.95 var(--hand);letter-spacing:-.075em;transform:rotate(-9deg);position:relative}
 .signature svg {width:97%;height:auto;position:absolute;bottom:-9px;left:0;stroke-width:1.7;stroke-dasharray:150;transition:stroke-dashoffset .5s}
 .signature:hover svg {stroke-dashoffset:61}
@@ -69,14 +70,14 @@ header>*,footer>* {pointer-events:auto}
 .birds {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#24231f;stroke:none}
 .birds .tail {fill:none;stroke:#6d6a62;stroke-width:.7}
 .birds .shine,.birds .belly {fill:none;stroke:#f4f2ea;stroke-width:.55;opacity:.85}
-.grounds {transform:translate(-50%,0) scale(1);mask-image:linear-gradient(transparent,#000 19%,#000 89%,transparent 100%)}
+.grounds {transform:translate(-50%,0) scale(1);mask-image:linear-gradient(transparent,#000 19%,#000 95%,transparent 100%)}
 .walls {background:white}
 .facade-target {position:absolute;inset:28% 12% 16%;pointer-events:auto;cursor:pointer;clip-path:polygon(0 34%,10% 0,20% 22%,41% 22%,50% 0,59% 22%,77% 22%,88% 0,100% 37%,100% 100%,0 100%)}
 .walking .facade-target {pointer-events:none}
 /* Drawing px: stands at the right edge of the path in front of the hedge,
    door-centre x 1048, base y 884, 122 px tall. Inside every crop, phones included. */
 .mailbox {position:absolute;left:1008px;top:762px;width:84px;height:122px;pointer-events:auto;cursor:pointer;transition:translate .3s}
-.mailbox img {width:100%;height:100%;display:block}
+.mailbox img {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.5px #fffefacc) drop-shadow(0 2px 3px #1f1d1833)}
 .mailbox::before {content:"";position:absolute;left:-14%;right:-30%;bottom:-5px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#1f1d1840,transparent);transition:scale .3s}
 .mailbox:hover {translate:0 -2px}
 .mailbox:hover::before {scale:.92}
@@ -163,7 +164,7 @@ h2 {font-size:clamp(44px,5vw,88px)}
   header::before {content:"";position:absolute;inset:0;mask-image:linear-gradient(90deg,#000,transparent 32%, transparent 65%,#000);background:linear-gradient(var(--paper) 8%,#fffefaa8 45%,transparent);z-index:-1}
 }
 @media(min-aspect-ratio: 197/100){
-  .grounds {mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 19%,#000 89%,transparent);mask-composite:intersect}
+  .grounds {mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 19%,#000 95%,transparent);mask-composite:intersect}
 }
 @media(min-aspect-ratio: 12/5), (min-aspect-ratio: 7/10) and (max-aspect-ratio: 1/1) {
   .interior {mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
@@ -215,7 +216,7 @@ article ul {line-height:1.8;padding-left:19px;font-size:15px}
   .invitation svg {width:52px;left:-12px}
   .prompt {position:static;transform:none}
   .gallery-title h2 {font-size:clamp(38px,6vh,66px)}
-  .inside footer>*,.walking footer>* {padding:0 10px}
+  footer>* {padding:0 10px}
   dialog {padding:24px}
 }
 @media(max-width:760px) and (min-aspect-ratio: 4/5) {
