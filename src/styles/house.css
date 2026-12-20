@@ -74,16 +74,16 @@ footer>* {background:#fffefae6;border-radius:50px;padding:0 12px;box-shadow:0 0 
 .walls {background:white}
 .facade-target {position:absolute;inset:28% 12% 16%;pointer-events:auto;cursor:pointer;clip-path:polygon(0 34%,10% 0,20% 22%,41% 22%,50% 0,59% 22%,77% 22%,88% 0,100% 37%,100% 100%,0 100%)}
 .walking .facade-target {pointer-events:none}
-/* Drawing px: stands at the right edge of the path in front of the hedge,
-   door-centre x 1048, base y 884, 122 px tall. Inside every crop, phones included. */
-.mailbox {position:absolute;left:1008px;top:762px;width:84px;height:122px;pointer-events:auto;cursor:pointer;transition:translate .3s}
-.mailbox img {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.5px #fffefacc) drop-shadow(0 2px 3px #1f1d1833)}
-.mailbox::before {content:"";position:absolute;left:-14%;right:-30%;bottom:-5px;height:12px;border-radius:50%;background:radial-gradient(closest-side,#1f1d1840,transparent);transition:scale .3s}
-.mailbox:hover {translate:0 -2px}
-.mailbox:hover::before {scale:.92}
+/* Drawing px: stands on the right lawn behind the boxwood hedge beside the lamp,
+   door-centre x 1086, y 780, 76×110 px. Inside every crop, phones included. */
+.mailbox {position:absolute;left:1052px;top:716px;width:76px;height:110px;pointer-events:auto;cursor:pointer}
+.mailbox img {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.2px #fffefab3);transition:filter .25s}
+.mailbox:hover img {filter:drop-shadow(0 0 2px #fffefa) contrast(1.06) brightness(1.03)}
 .walking .mailbox {pointer-events:none}
-.pin.mail {width:34px;height:34px}
-.pin.mail svg {width:17px;height:17px}
+.viewport:has(.mailbox:hover) .pin.mail {background:var(--ink);color:white;scale:1.09}
+.viewport:has(.mailbox:hover) .pin.mail span {opacity:1;translate:0 0}
+.pin.mail {width:30px;height:30px}
+.pin.mail svg {width:15px;height:15px}
 .porch {
   opacity:0;
   mask-image:linear-gradient(90deg, transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent),
