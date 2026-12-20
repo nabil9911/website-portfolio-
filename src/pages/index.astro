@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Print from '../components/Print.astro';
 import '../styles/house.css';
+import '../styles/postbox.css';
 
 const products = (await getCollection('products')).sort((a, b) => Number(b.id === 'shotmask') - Number(a.id === 'shotmask') || a.id.localeCompare(b.id));
 const work = (await getCollection('work')).sort((a,b) => a.data.order - b.data.order);
@@ -90,7 +91,7 @@ const email = 'nabilmtq19@gmail.com';
         <button class="pin bio" data-panel="about" aria-label="About Nabil" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="3.7"/><path d="M4.5 21v-1c0-4 3-6 7.5-6s7.5 2 7.5 6v1Z"/></svg><span>About me</span>
         </button>
-        <button class="pin mail" data-panel="contact" aria-label="Contact Nabil" aria-haspopup="dialog">
+        <button class="pin mail" data-postbox aria-label="Contact Nabil" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Contact</span>
         </button>
       </div>
@@ -132,7 +133,7 @@ const email = 'nabilmtq19@gmail.com';
         <button data-go="garden">Front garden</button>
         <button data-go="gallery">The gallery</button>
         <a href="/work">Projects</a><a href="/products">Products</a>
-        <button data-panel="about">About me</button><button data-panel="contact">Contact</button>
+        <button data-panel="about">About me</button><button data-postbox>Contact</button>
       </nav>
     </div>
     <div data-view="about" hidden>
@@ -141,13 +142,6 @@ const email = 'nabilmtq19@gmail.com';
       <h2>M. Nabil <em>Muttaqin</em></h2>
       <p>I’m a front-end developer in Medan, Indonesia. I build websites, browser games, and tools for students and creators.</p>
       <div class="links"><a href="/about">About me</a><a href="/cv-nabil-muttaqin.pdf" target="_blank" rel="noopener">View CV ↗</a></div>
-    </div>
-    <div data-view="contact" hidden>
-      <p class="kicker">Contact</p>
-      <h2>Get in <em>touch</em></h2>
-      <p>Have a project in mind? Tell me what you’re building and when you’d like it to go live.</p>
-      <div class="links"><a href={`mailto:${email}`}>{email}</a><button id="copy" data-email={email}>Copy</button></div>
-      <div class="links"><a href="https://github.com/nabil9911" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.instagram.com/gloomy_summer_sunday/" target="_blank" rel="noopener">Instagram ↗</a></div>
     </div>
     <div data-view="art" hidden>
       {collections.map(({id,items}) => items.map(({id:slug,data},i) =>
@@ -169,10 +163,77 @@ const email = 'nabilmtq19@gmail.com';
       </div>
     </div>
   </dialog>
+  <dialog class="postbox" aria-label="Contact post box" data-letter="">
+    <div class="postbox-bar">
+      <p class="kicker">Contact <span>/ The post box</span></p>
+      <form method="dialog"><button class="close">Back to the garden <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
+    </div>
+    <div class="stage" data-state="closed">
+      <img class="stage-open" src="/house/postbox-open.webp" alt="" width="2000" height="1125" loading="lazy" />
+      <img class="stage-closed" src="/house/postbox-closed.webp" alt="A small wooden post box with its door shut" width="2000" height="1125" loading="lazy" />
+      <div class="patch" aria-hidden="true"></div>
+      <div class="leaf" aria-hidden="true"><div class="face door-shut"></div><div class="face door-open"></div></div>
+      <button class="pin door-pin" aria-label="Open the post box"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Open the post box</span></button>
+      <button class="shut" aria-label="Close the post box"><span>Close the door</span></button>
+      <button class="pin letter-pin" aria-label="Read the letter"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="m3.5 10 8.5 5.5 8.5-5.5"/></svg><span>Read the letter</span></button>
+    </div>
+    <p class="postbox-hint" aria-live="polite">Knock on the little door to open it.</p>
+
+    <div class="letter-layer">
+      <div class="scene">
+        <div class="envelope" aria-hidden="true">
+          <div class="env-back"></div>
+          <svg class="env-pocket" viewBox="0 0 380 238" preserveAspectRatio="none">
+            <path class="env-side" d="M0 0 190 130 0 238Z"/>
+            <path class="env-side env-right" d="M380 0 190 130 380 238Z"/>
+            <path class="env-bottom" d="M0 238 190 116Q194 114 198 118L380 238Z"/>
+          </svg>
+          <svg class="env-flap" viewBox="0 0 380 148" preserveAspectRatio="none"><path d="M0 0H380L198 142Q190 148 182 142Z"/></svg>
+          <svg class="env-seal" viewBox="-37 -37 74 74">
+            <defs>
+              <radialGradient id="wax" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#6b6861"/><stop offset=".45" stop-color="#2c2b27"/><stop offset="1" stop-color="#0f0f0d"/></radialGradient>
+              <radialGradient id="press" cx="50%" cy="55%" r="55%"><stop offset=".7" stop-color="#1c1b18"/><stop offset="1" stop-color="#3a3833"/></radialGradient>
+            </defs>
+            <path d="M33.2 0.0L33.1 2.2L32.4 4.3L31.5 6.3L30.9 8.3L30.2 10.3L29.5 12.2L28.6 14.1L27.6 16.0L26.9 18.0L26.2 20.1L25.3 22.1L23.7 23.7L21.4 24.4L18.8 24.5L16.4 24.5L14.4 25.0L12.9 26.2L11.7 28.2L10.3 30.3L8.6 32.1L6.6 33.0L4.4 33.1L2.2 32.8L0.0 32.4L-2.1 31.9L-4.1 31.3L-6.1 30.5L-7.9 29.3L-9.6 28.2L-11.4 27.4L-13.3 27.0L-15.4 26.6L-17.3 25.9L-18.9 24.7L-20.1 22.9L-21.1 21.1L-22.3 19.5L-24.0 18.4L-26.4 17.6L-29.0 16.8L-31.5 15.5L-33.2 13.8L-34.0 11.5L-33.9 9.1L-33.2 6.6L-32.3 4.3L-31.3 2.1L-30.2 0.0L-29.2 -1.9L-28.6 -3.8L-28.5 -5.7L-28.9 -7.8L-29.4 -10.0L-29.3 -12.1L-28.5 -14.0L-27.0 -15.6L-25.5 -17.0L-24.3 -18.6L-23.4 -20.6L-22.7 -22.7L-21.7 -24.7L-20.2 -26.3L-18.3 -27.4L-16.3 -28.2L-14.2 -28.8L-12.1 -29.3L-10.0 -29.5L-7.9 -29.3L-5.7 -28.8L-3.7 -28.4L-1.9 -28.6L-0.0 -29.9L2.1 -31.9L4.4 -33.8L6.9 -34.5L9.0 -33.8L10.9 -32.0L12.4 -30.0L14.1 -28.5L15.9 -27.6L17.9 -26.8L19.7 -25.7L21.3 -24.3L22.6 -22.6L23.7 -20.8L24.9 -19.1L26.0 -17.4L26.7 -15.4L26.9 -13.3L26.8 -11.1L26.9 -9.1L27.6 -7.4L29.0 -5.8L30.9 -4.1L32.5 -2.1Z" fill="url(#wax)"/>
+            <circle r="22" fill="url(#press)"/>
+            <circle r="22" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.6"/>
+            <circle r="23.4" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".9"/>
+            <circle r="18.6" fill="none" stroke="#e9e5dc" stroke-opacity=".35" stroke-width=".7" stroke-dasharray="1.2 2.2"/>
+            <text y="9.6" dy=".7" class="seal-shadow">N</text>
+            <text y="9.6">N</text>
+          </svg>
+        </div>
+        <article class="letter" aria-labelledby="letter-title">
+          <div class="letter-inner">
+            <div class="letter-top">
+              <p class="kicker">A letter from Nabil</p>
+              <button class="letter-close" aria-label="Put the letter back"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+            </div>
+            <h2 id="letter-title">Let’s build <em>something</em></h2>
+            <p>Thanks for stopping by the post box. Tell me what you’re building and when you’d like it to go live, and I’ll write back.</p>
+            <div class="letter-mail">
+              <span class="letter-label">Write to</span>
+              <a class="letter-address" href={`mailto:${email}?subject=${encodeURIComponent('Hello Nabil')}`}>{email}</a>
+              <div class="letter-actions">
+                <button class="letter-copy" data-email={email}>Copy</button>
+                <a class="letter-send" href={`mailto:${email}?subject=${encodeURIComponent('Hello Nabil')}`}>Send an email</a>
+              </div>
+            </div>
+            <div class="links">
+              <a href="https://github.com/nabil9911" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://www.instagram.com/gloomy_summer_sunday/" target="_blank" rel="noopener">Instagram ↗</a>
+              <a href="/cv-nabil-muttaqin.pdf" target="_blank" rel="noopener">CV ↗</a>
+            </div>
+            <p class="letter-sign">Warmly, Nabil</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </dialog>
   <noscript>
     <style>.tools,footer,.pin,.enter,.room,.doors,.porch{display:none}#journey{height:100vh}</style>
     <nav class="fallback"><a href="/products">Products</a> · <a href="/work">Projects</a> · <a href="/about">About</a> · <a href={`mailto:${email}`}>Contact</a></nav>
   </noscript>
-  <script>import '../scripts/house'; import '../scripts/birds';</script>
+  <script>import '../scripts/house'; import '../scripts/birds'; import '../scripts/postbox';</script>
 </body>
 </html>

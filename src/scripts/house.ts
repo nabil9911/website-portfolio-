@@ -238,20 +238,6 @@ dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX<dialog.getBo
 dialog.addEventListener('close',()=>{
   if(['#contact','#about','#menu'].includes(location.hash))history.replaceState(null,'',location.pathname);
 });
-el('#copy').addEventListener('click',async()=>{
-  const button=el('#copy');
-  try{
-    await navigator.clipboard.writeText(button.dataset.email!);
-    button.textContent='Copied';
-    setTimeout(()=>button.textContent='Copy',1800);
-  }catch{
-    const range=document.createRange();
-    range.selectNodeContents(el('a[href^="mailto:"]'));
-    getSelection()?.removeAllRanges();
-    getSelection()?.addRange(range);
-    button.textContent='Select & copy';
-  }
-});
 window.addEventListener('scroll',request,{passive:true});
 window.addEventListener('resize',resize);
 reduce.addEventListener('change',resize);
@@ -280,7 +266,7 @@ window.addEventListener('keydown',e=>{
 });
 function route(){
   const id=location.hash.slice(1);
-  if(['menu','contact','about'].includes(id))openPanel(id);
+  if(['menu','about'].includes(id))openPanel(id);
   if(['gallery','products','work'].includes(id)) {
     collection=id==='work'?'work':'products';
     exhibits();

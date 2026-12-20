@@ -1,0 +1,132 @@
+/* Contact post box: a full-screen drawing. The door is cut from the closed
+   drawing and swung open in 3D; its back face is cut from the open drawing so
+   it lands exactly where the artist drew the open door. */
+dialog.postbox {
+  inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;
+  padding:max(2.8svh,env(safe-area-inset-top)) var(--edge) max(2.8svh,env(safe-area-inset-bottom));
+  overflow:hidden;
+}
+dialog.postbox:not([open]) {display:none}
+dialog.postbox[open] {animation:postbox-in .45s ease-out}
+@keyframes postbox-in {from{opacity:0}}
+.postbox-bar {position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:20px;padding:inherit;padding-bottom:0}
+.postbox-bar .kicker {border:0;margin:0;padding:0}
+.postbox-bar .kicker span {opacity:.55;margin-left:.4em}
+.postbox-bar form {margin-left:auto}
+
+.stage {
+  position:relative;flex:none;
+  width:min(100%, calc((100svh - 170px) * 16 / 9));aspect-ratio:2000/1125;
+  perspective:1700px;perspective-origin:40% 55%;
+}
+.stage img {
+  position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none;
+  /* The drawings' paper is a shade greyer than the page: feather the edges so no box shows. */
+  mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);
+  mask-composite:intersect;
+}
+.patch,.face {background-repeat:no-repeat}
+.patch {position:absolute;left:22%;top:40.444%;width:17.5%;height:30.667%;background-image:url('/house/postbox-closed.webp');background-size:571.429% 326.087%;background-position:26.667% 58.333%}
+.leaf {position:absolute;left:39.7%;top:41.422%;width:20.3%;height:28.622%;transform-origin:0 50%;transform-style:preserve-3d}
+.face {position:absolute;top:0;height:100%;backface-visibility:hidden}
+.door-shut {left:-1.97%;width:101.97%;background-image:url('/house/postbox-closed.webp');background-size:483.092% 349.379%;background-position:49.559% 58.032%}
+.door-open {left:-1.478%;width:84.236%;background-image:url('/house/postbox-open.webp');background-size:584.795% 349.379%;background-position:27.624% 58.032%;transform:rotateY(180deg)}
+
+/* Only the moving door and its patch exist mid-swing; at rest each state is one clean drawing. */
+.stage .patch,.stage .leaf {visibility:hidden}
+.stage[data-state="swing"] .patch,.stage[data-state="swing"] .leaf {visibility:visible}
+.stage:not([data-state="closed"]) .stage-closed {visibility:hidden}
+
+.stage .pin {transition:background .28s,color .28s,scale .3s,opacity .35s}
+.door-pin {left:50%;top:56%}
+.letter-pin {left:52.6%;top:59.5%}
+.stage .pin::after {content:"";position:absolute;inset:-7px;border-radius:50%;border:1px solid #2624;animation:post-ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes post-ring {from{scale:.9;opacity:.8}70%,to{scale:1.35;opacity:0}}
+.stage:not([data-state="closed"]) .door-pin,
+.stage:not([data-state="open"]) .letter-pin,
+.postbox[data-letter]:not([data-letter=""]) .letter-pin {opacity:0;pointer-events:none;scale:.8}
+.shut {position:absolute;left:22.9%;top:41.956%;width:17.1%;height:28%;cursor:pointer;display:flex;align-items:end;justify-content:center;padding-bottom:10px}
+.stage:not([data-state="open"]) .shut {display:none}
+.shut span {background:var(--ink);color:white;padding:6px 14px;border-radius:3px;font-size:13px;opacity:0;translate:0 5px;transition:.2s}
+.shut:hover span,.shut:focus-visible span {opacity:1;translate:0 0}
+
+.postbox-hint {font:italic 500 clamp(19px,2.4vh,24px)/1.3 var(--serif);text-align:center;min-height:1.3em}
+dialog.postbox p.postbox-hint {font-size:clamp(19px,2.4vh,24px)}
+
+/* The letter */
+.letter-layer {
+  position:fixed;inset:0;display:grid;place-items:center;padding:20px;
+  background:#fffefad9;backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;
+}
+.postbox:not([data-letter=""]) .letter-layer {opacity:1;visibility:visible;transition:opacity .4s}
+.scene {position:relative;width:min(380px,82vw);aspect-ratio:1.6;perspective:1100px}
+.envelope {
+  position:absolute;inset:0;opacity:0;
+  transform:translate(var(--fx,0),var(--fy,0)) scale(.14) rotate(-8deg);
+  transition:transform .75s cubic-bezier(.2,.75,.2,1),opacity .3s;
+}
+.postbox:not([data-letter=""]) .envelope {opacity:1;transform:none}
+.postbox[data-letter="out"] .envelope {transform:translateY(58%) scale(.94)}
+/* Back of a sealed envelope: side and bottom flaps meet in the middle, the top
+   flap closes over them and the wax seal sits where they all meet. */
+.envelope::after {content:"";position:absolute;inset:0;z-index:7;border:1.3px solid var(--ink);border-radius:4px;pointer-events:none}
+.env-back {position:absolute;inset:0;border-radius:4px;background:linear-gradient(#d9d5ca,#e6e2d8);box-shadow:0 26px 50px #1d1b1633,0 4px 10px #1d1b161a}
+.envelope svg {position:absolute;left:0;top:0;width:100%;overflow:visible;stroke:#26252140;stroke-width:1;vector-effect:non-scaling-stroke}
+.envelope svg path {vector-effect:non-scaling-stroke}
+.env-pocket {height:100%;z-index:4;pointer-events:none}
+.env-side {fill:#eae7de}
+.env-right {fill:#e3dfd5}
+.env-bottom {fill:#efede6}
+.env-flap {
+  height:62.2%;z-index:6;transform-origin:50% 0;fill:#f5f3ed;stroke:#2625217a;
+  filter:drop-shadow(0 3px 3px #1d1b161f);
+  transition:transform .55s cubic-bezier(.4,0,.2,1),z-index 0s .28s,fill 0s .28s;
+}
+.postbox[data-letter="flap"] .env-flap,.postbox[data-letter="out"] .env-flap {transform:rotateX(180deg);z-index:1;fill:#e2ded3}
+.envelope .env-seal {
+  left:50%;top:54.6%;z-index:8;width:clamp(52px,17%,66px);height:auto;aspect-ratio:1;translate:-50% -50%;
+  stroke:none;filter:drop-shadow(0 3px 5px #0006);
+  transition:scale .35s,opacity .3s,rotate .35s;
+}
+.env-seal text {font:italic 600 31px/1 var(--serif);text-anchor:middle;fill:#e8e4da;stroke:none}
+.env-seal .seal-shadow {fill:#000;opacity:.7}
+.postbox[data-letter="flap"] .env-seal,.postbox[data-letter="out"] .env-seal {scale:1.3;rotate:-12deg;opacity:0}
+
+.letter {
+  position:absolute;left:50%;bottom:6%;z-index:2;
+  width:min(470px,92vw);max-height:calc(100svh - 40px);overflow:auto;overscroll-behavior:contain;
+  background:var(--paper);border:1px solid var(--ink);border-radius:3px;box-shadow:0 28px 60px #1b19142e;
+  transform:translate(-50%,0) scale(.74);opacity:0;pointer-events:none;
+  animation:none; /* house.css fades every <article> in; this one is driven by the envelope */
+  transition:bottom .75s cubic-bezier(.2,.8,.2,1),transform .75s cubic-bezier(.2,.8,.2,1),opacity .35s,z-index 0s .25s;
+}
+.postbox[data-letter="out"] .letter {bottom:50%;transform:translate(-50%,50%);opacity:1;z-index:8;pointer-events:auto}
+.letter-inner {margin:9px;border:1px solid #2223;padding:clamp(20px,3.4vh,30px) clamp(18px,3vw,30px)}
+.letter-top {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #2224;padding-bottom:12px}
+.letter-top .kicker {border:0;margin:0;padding:0}
+.letter-close {width:34px;height:34px;border:1px solid #2224;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s,color .2s}
+.letter-close svg {width:15px;height:15px}
+.letter-close:hover {background:var(--ink);color:white}
+dialog.postbox .letter h2 {font-size:clamp(38px,4.4vh,50px);margin:18px 0 12px;line-height:1}
+dialog.postbox .letter p:not(.kicker) {font-size:16px}
+.letter-mail {margin-top:20px;padding:14px 16px;border:1px solid #2223;background:#f6f4ee;display:grid;gap:4px}
+.letter-label {text-transform:uppercase;font-size:10.5px;letter-spacing:.2em;font-weight:600;opacity:.6}
+.letter-address {font-weight:600;font-size:16px;word-break:break-all}
+.letter-actions {display:flex;gap:8px;margin-top:8px}
+.letter-actions>* {font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--ink);border-radius:30px;transition:background .2s,color .2s}
+.letter-copy:hover,.letter-send {background:var(--ink);color:white}
+.letter-send:hover {background:transparent;color:var(--ink)}
+.letter .links {margin-top:20px;flex-wrap:wrap}
+dialog.postbox .letter p.letter-sign {font:600 27px/1 var(--hand);margin-top:22px;text-align:right}
+
+@media(max-width:760px),(max-aspect-ratio:4/5){
+  .postbox-bar .kicker span {display:none}
+  .stage {width:min(100%, calc((100svh - 150px) * 16 / 9))}
+}
+/* On tall phones the garden around the box is mostly empty: enlarge the drawing
+   and let its edges run off-screen so the post box itself is a usable size. */
+@media(max-aspect-ratio:4/5){
+  .stage {width:min(190vw, calc((100svh - 150px) * 16 / 9))}
+}
