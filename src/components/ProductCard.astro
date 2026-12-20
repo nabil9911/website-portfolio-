@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProductCover from './ProductCover.astro';
+interface Props { item: CollectionEntry<'products'>; }
+const { item } = Astro.props;
+const d = item.data;
+---
+<a href={`/products/${item.id}`} class="card reveal" data-category={d.category}>
+  <ProductCover title={d.title} category={d.category} price={d.price} src={d.cover} />
+  <p>{d.summary}</p>
+</a>

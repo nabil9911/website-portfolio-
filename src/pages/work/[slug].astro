@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+export async function getStaticPaths() {
+  const work = await getCollection('work');
+  return work.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+---
+<Base title={d.title} description={d.summary}>
+  <section class="wrap detail-head">
+    <a href="/work" class="back">← All websites</a>
+    <h1 class="reveal">{d.title}</h1>
+    <p class="lead reveal">{d.summary}</p>
+  </section>
+  <div class="wrap reveal"><Cover title={d.title} src={d.cover} url={d.url} /></div>
+  <section class="wrap detail-body">
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{d.category}</dd></div>
+      <div><dt>Year</dt><dd>{d.year}</dd></div>
+      <div><dt>Role</dt><dd>{d.role}</dd></div>
+      <div><dt>Stack</dt><dd>{d.stack.join(', ')}</dd></div>
+      {d.url && <div class="cta"><a href={d.url} class="btn" target="_blank" rel="noopener">Open the live site ↗</a></div>}
+    </dl>
+    <div class="prose"><Content /></div>
+  </section>
+</Base>

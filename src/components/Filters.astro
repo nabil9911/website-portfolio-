@@ -1,0 +1,8 @@
+---
+interface Props { categories: string[]; target: string; }
+const { categories, target } = Astro.props;
+---
+<div class="filters" data-filters={target} role="group" aria-label="Filter by category">
+  <button data-filter="all" aria-pressed="true">All</button>
+  {categories.map((c) => <button data-filter={c} aria-pressed="false">{c}</button>)}
+</div>

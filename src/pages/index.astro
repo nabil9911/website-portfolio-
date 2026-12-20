@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import Print from '../components/Print.astro';
+import '../styles/house.css';
+
+const products = (await getCollection('products')).sort((a, b) => Number(b.id === 'shotmask') - Number(a.id === 'shotmask') || a.id.localeCompare(b.id));
+const work = (await getCollection('work')).sort((a,b) => a.data.order - b.data.order);
+const collections = [
+  { id: 'products', label: 'Products', items: products },
+  { id: 'work', label: 'Projects', items: work },
+];
+const email = 'nabilmtq19@gmail.com';
+---
+<!doctype html>
+<html lang="en" data-type="portfolio">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Nabil’s House — M. Nabil Muttaqin, Front-end Developer</title>
+  <meta name="description" content="Walk through M. Nabil Muttaqin’s hand-drawn portfolio and explore his websites, games, templates, and design tools." />
+  <meta name="theme-color" content="#fdfcf9" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="preload" as="image" href="/house/garden.webp" />
+  <meta property="og:image" content={new URL('/house/garden.webp', Astro.site)} />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="star" viewBox="0 0 20 20"><path d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <header>
+    <a class="signature" href="#garden" aria-label="Nabil, back to the garden" data-go="garden">
+      Nabil<span>.</span>
+      <svg viewBox="0 0 90 20"><path d="M3 17 Q42 1 87 6 Q65 7 36 17"/></svg>
+    </a>
+    <div class="tools">
+      <button id="audio" aria-label="Ambient sound" aria-pressed="false">
+        <span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="audio-label">Sound off</span>
+      </button>
+      <button class="menu-button" data-panel="menu" aria-haspopup="dialog">Menu <span class="bars"></span></button>
+    </div>
+  </header>
+
+  <main id="journey">
+    <div class="viewport" id="garden">
+      <section class="room" aria-label="The gallery" inert>
+        <div class="interior">
+          <img class="drawing" src="/house/gallery.webp" alt="" width="1672" height="941" />
+          {collections.map(({id,items}, group) =>
+            <div class="exhibits" data-group={id} hidden={group !== 0}>
+              {items.map(({id:slug,data},i) => (
+                <a class="print" style={`--slot:${i%3}`} href={`/${id}/${slug}`} data-page={Math.floor(i/3)} data-item={i} hidden={i>=3} aria-haspopup="dialog">
+                  <span class="edition">{data.category}</span>
+                  {data.cover ? <img src={data.cover} alt="" /> : <Print name={slug} />}
+                  <strong>{data.title}</strong>
+                  <span class="caption">{'price' in data ? data.price : data.year} <svg><use href="#arrow"/></svg></span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+      <div class="walls" aria-hidden="true">
+        <div class="grounds">
+          <img class="drawing" fetchpriority="high" src="/house/garden.webp" alt="" width="1672" height="941" />
+          <div class="facade-target" data-go="gallery"></div>
+        </div>
+        <div class="porch">
+          <img class="drawing" src="/house/entry.webp" alt="" width="1672" height="941" />
+        </div>
+      </div>
+      <div class="doors" aria-hidden="true"><div></div><div></div></div>
+      <div class="breeze" aria-hidden="true">
+        {Array.from({length:12},(_,i) =>
+          <svg viewBox="0 0 28 18" style={`left:${i%2?77+i*1.75:2+i*2}%;animation-delay:-${i*3.27}s;animation-duration:${12+(i*7)%9}s`}>
+            <path d="M1 13Q9 1 26 4Q13 21 1 13L-3 16ZM1 13L20 7" />
+          </svg>
+        )}
+      </div>
+      <div class="front">
+        <div class="masthead">
+          <h1>Nabil’s <em>House</em></h1>
+          <p>Front-end developer <svg><use href="#star" /></svg> Portfolio</p>
+        </div>
+        <button class="pin bio" data-panel="about" aria-label="About Nabil" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="3.7"/><path d="M4.5 21v-1c0-4 3-6 7.5-6s7.5 2 7.5 6v1Z"/></svg><span>About me</span>
+        </button>
+        <button class="pin mail" data-panel="contact" aria-label="Contact Nabil" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Contact</span>
+        </button>
+      </div>
+      <button class="enter" data-go="gallery" aria-label="Enter the house">
+        <span class="knock"><svg><use href="#arrow"/></svg></span>
+        <span class="invitation">Come in
+          <svg viewBox="0 0 78 45"><path d="M76 3 Q69 32 6 35m14-10Q9 33 3 35L17 43"/></svg>
+        </span>
+      </button>
+      <div class="gallery-ui" inert>
+        <div class="gallery-title">
+          <h2>The <em>Gallery</em></h2>
+          <div class="switch">
+            {collections.map(({id,label}, i) => <button data-collection={id} aria-pressed={i===0?'true':'false'}>{label}</button>)}
+          </div>
+        </div>
+        <div class="pager">
+          <button aria-label="Previous exhibit" data-step="-1"><svg><use href="#arrow"/></svg></button>
+          <output aria-live="polite"></output>
+          <button aria-label="Next exhibit" data-step="1"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="position"><span id="number">01</span><span class="track"></span><span class="place">Front garden</span></div>
+    <button class="prompt" data-go="gallery">
+      <span class="mouse"></span><span class="direction">Scroll to enter</span>
+      <svg><use href="#arrow"/></svg>
+    </button>
+    <button class="skip" data-go="gallery">Skip to gallery <svg><use href="#arrow"/></svg></button>
+  </footer>
+
+  <dialog aria-label="House menu">
+    <form method="dialog"><button class="close">Close <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
+    <div data-view="menu">
+      <p class="kicker">House index</p>
+      <nav>
+        <button data-go="garden">Front garden</button>
+        <button data-go="gallery">The gallery</button>
+        <a href="/work">Projects</a><a href="/products">Products</a>
+        <button data-panel="about">About me</button><button data-panel="contact">Contact</button>
+      </nav>
+    </div>
+    <div data-view="about" hidden>
+      <p class="kicker">About me</p>
+      <div class="portrait"><img src="/foto.jpg" alt="M. Nabil Muttaqin" width="80" height="80" /></div>
+      <h2>M. Nabil <em>Muttaqin</em></h2>
+      <p>I’m a front-end developer in Medan, Indonesia. I build websites, browser games, and tools for students and creators.</p>
+      <div class="links"><a href="/about">About me</a><a href="/cv-nabil-muttaqin.pdf" target="_blank" rel="noopener">View CV ↗</a></div>
+    </div>
+    <div data-view="contact" hidden>
+      <p class="kicker">Contact</p>
+      <h2>Get in <em>touch</em></h2>
+      <p>Have a project in mind? Tell me what you’re building and when you’d like it to go live.</p>
+      <div class="links"><a href={`mailto:${email}`}>{email}</a><button id="copy" data-email={email}>Copy</button></div>
+      <div class="links"><a href="https://github.com/nabil9911" target="_blank" rel="noopener">GitHub ↗</a><a href="https://www.instagram.com/gloomy_summer_sunday/" target="_blank" rel="noopener">Instagram ↗</a></div>
+    </div>
+    <div data-view="art" hidden>
+      {collections.map(({id,items}) => items.map(({id:slug,data},i) =>
+        <article data-art={`${id}-${i}`} hidden>
+          <p class="kicker">{data.category} &nbsp; / &nbsp; {'price' in data ? data.price : data.year}</p>
+          {data.cover ? <img src={data.cover} alt="" loading="lazy" /> : <Print name={slug} />}
+          <h2>{data.title}</h2>
+          <p>{data.summary}</p>
+          {'includes' in data && <ul>{data.includes.map(item => <li>{item}</li>)}</ul>}
+          <div class="links">
+            <a href={`/${id}/${slug}`}>{id==='work'?'Case study':'Product details'} →</a>
+            {'url' in data && data.url && <a href={data.url} target="_blank" rel="noopener">Visit site ↗</a>}
+          </div>
+        </article>
+      ))}
+      <div class="browse">
+        <button data-browse="-1">← Previous</button>
+        <button data-browse="1">Next →</button>
+      </div>
+    </div>
+  </dialog>
+  <noscript>
+    <style>.tools,footer,.pin,.enter,.room,.doors,.porch{display:none}#journey{height:100vh}</style>
+    <nav class="fallback"><a href="/products">Products</a> · <a href="/work">Projects</a> · <a href="/about">About</a> · <a href={`mailto:${email}`}>Contact</a></nav>
+  </noscript>
+  <script>import '../scripts/house';</script>
+</body>
+</html>

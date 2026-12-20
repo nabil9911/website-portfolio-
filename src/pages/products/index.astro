@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Filters from '../../components/Filters.astro';
+const products = (await getCollection('products')).sort((a, b) => Number(b.id === 'shotmask') - Number(a.id === 'shotmask'));
+const categories = [...new Set(products.map((p) => p.data.category))];
+---
+<Base title="Products" description="Digital products by Nabil.">
+  <section class="wrap page-head">
+    <div class="label">Shop</div>
+    <h1>Digital <em>products</em></h1>
+    <p>Templates, UI kits and e-books. Each one opens its store page, where you pay and download.</p>
+  </section>
+  <section class="wrap page-body">
+    <Filters categories={categories} target="product-grid" />
+    <div class="shelf" id="product-grid">{products.map((item) => <ProductCard item={item} />)}</div>
+  </section>
+</Base>

@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { location, experience, education, certificates, techSkills, workSkills, languages } from '../data/cv';
+---
+<Base title="About" description="About M. Nabil Muttaqin, a front-end web developer in Medan with a degree in Information Systems.">
+  <section class="wrap page-head">
+    <div class="label">About</div>
+    <h1>About <em>me</em></h1>
+    <p>I'm Nabil, a front-end web developer in {location}. I studied Information Systems, built my first e-commerce interface as an intern, and have spent the years since running a campus academic system where every record has to be right.</p>
+  </section>
+
+  <section class="wrap about-page">
+    <div class="label reveal"><b>01</b> Experience</div>
+    <ol class="exp exp-full reveal">
+      {experience.map((e) => (
+        <li>
+          <div class="exp-head">
+            <div><h3>{e.role}</h3><span class="org">{e.org} · {e.kind}</span></div>
+            <span class="kind">{e.period}</span>
+          </div>
+          <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap about-page about-cols">
+    <div class="reveal">
+      <div class="label"><b>02</b> Education</div>
+      <h3 class="about-h">{education.degree}</h3>
+      <p class="org">{education.school}, {education.period}</p>
+    </div>
+    <div class="reveal">
+      <div class="label"><b>03</b> Certificates</div>
+      <ul class="plain">
+        {certificates.map((c) => <li><h3 class="about-h">{c.title}</h3><p class="org">{c.issuer}, {c.year}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap about-page about-cols">
+    <div class="reveal">
+      <div class="label"><b>04</b> Building</div>
+      <ul class="skills">{techSkills.map((s) => <li>{s}</li>)}</ul>
+    </div>
+    <div class="reveal">
+      <div class="label"><b>05</b> Working</div>
+      <ul class="skills">{workSkills.map((s) => <li>{s}</li>)}</ul>
+      <p class="org lang">{languages.join(' · ')}</p>
+    </div>
+  </section>
+
+  <section class="wrap about-page">
+    <a href="/#contact" class="btn">Get in touch</a>
+  </section>
+</Base>

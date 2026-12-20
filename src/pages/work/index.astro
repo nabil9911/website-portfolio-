@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import Filters from '../../components/Filters.astro';
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+const categories = [...new Set(work.map((w) => w.data.category))];
+---
+<Base title="Work" description="Websites built by Nabil.">
+  <section class="wrap page-head">
+    <div class="label">Work</div>
+    <h1>Web<em>sites</em></h1>
+    <p>Every site I have designed and built, newest first.</p>
+  </section>
+  <section class="wrap page-body">
+    <Filters categories={categories} target="work-grid" />
+    <div class="grid" id="work-grid">{work.map((item) => <WorkCard item={item} />)}</div>
+  </section>
+</Base>

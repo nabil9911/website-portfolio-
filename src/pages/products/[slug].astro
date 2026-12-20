@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCover from '../../components/ProductCover.astro';
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+---
+<Base title={d.title} description={d.summary}>
+  <section class="wrap detail-head">
+    <a href="/products" class="back">← All products</a>
+    <h1 class="reveal">{d.title}</h1>
+    <p class="lead reveal">{d.summary}</p>
+  </section>
+  <div class="wrap reveal"><ProductCover title={d.title} category={d.category} price={d.price} src={d.cover} class="detail-cover" /></div>
+  <section class="wrap detail-body">
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{d.category}</dd></div>
+      <div><dt>Price</dt><dd class="big">{d.price}</dd></div>
+      <div class="cta"><a href={d.buyUrl} class="btn" target="_blank" rel="noopener">Buy for {d.price} ↗</a></div>
+    </dl>
+    <div class="prose">
+      <Content />
+      <h2>What you get</h2>
+      <ul class="includes">{d.includes.map((i) => <li>{i}</li>)}</ul>
+    </div>
+  </section>
+</Base>

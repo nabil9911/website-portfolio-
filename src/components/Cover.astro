@@ -1,0 +1,20 @@
+---
+// Website preview. Shows `src` when a screenshot is set, otherwise a browser-style placeholder.
+interface Props { title: string; src?: string; url?: string; size?: 'sm' | 'lg'; class?: string; }
+const { title, src, url, size = 'lg', class: cls = '' } = Astro.props;
+const host = url ? new URL(url).host : `${title.toLowerCase().replace(/\s+/g, '')}.com`;
+---
+<div class={`mock ${size} ${cls}`}>
+  {src ? (
+    <img src={src} alt={`${title} homepage`} loading="lazy" width="1600" height="1000" />
+  ) : (
+    <>
+      <div class="mock-bar" aria-hidden="true"><i>{host}</i></div>
+      <div class="mock-body" aria-hidden="true">
+        <div class="mock-nav"><span>{title}</span><span>···</span></div>
+        <div class="mock-title">{title}</div>
+        <div class="mock-lines"><span></span><span></span></div>
+      </div>
+    </>
+  )}
+</div>

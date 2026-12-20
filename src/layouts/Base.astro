@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; }
+const { title, description = 'M. Nabil Muttaqin is a front-end web developer who builds websites and sells templates, UI kits and e-books.' } = Astro.props;
+const path = Astro.url.pathname;
+const fullTitle = title ? `${title} | M. Nabil Muttaqin` : 'M. Nabil Muttaqin';
+const isActive = (p: string) => (path.startsWith(p) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a href="/" class="logo">Nabil<span>.</span></a>
+        <nav class="nav" aria-label="Main">
+          <a href="/work" aria-current={isActive('/work')}>Work</a>
+          <a href="/products" aria-current={isActive('/products')}>Products</a>
+          <a href="/about" aria-current={isActive('/about')}>About</a>
+          <a href="/#contact" class="hide-sm">Contact</a>
+          <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} M. Nabil Muttaqin</span>
+        <a href="#" class="back">Back to top</a>
+      </div>
+    </footer>
+    <script>
+      const btn = document.getElementById('theme-btn');
+      btn?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme
+          ? root.dataset.theme === 'dark'
+          : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+      });
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      document.querySelectorAll<HTMLElement>('[data-filters]').forEach((group) => {
+        const target = document.getElementById(group.dataset.filters!);
+        group.addEventListener('click', (ev) => {
+          const b = (ev.target as HTMLElement).closest('button');
+          if (!b || !target) return;
+          group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          const f = b.dataset.filter;
+          target.querySelectorAll<HTMLElement>('[data-category]').forEach((c) => {
+            c.hidden = f !== 'all' && c.dataset.category !== f;
+            c.classList.add('in');
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

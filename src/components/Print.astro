@@ -1,0 +1,32 @@
+---
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 160 148" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+  {name === 'astro-starter' ? (
+    <g transform="translate(80,74) rotate(-10)">
+      {[-2,-1,0,1,2].map(i => <path d="M-54 0 0-28 54 0 0 28Z" transform={`translate(0,${i*13})`} fill="white"/>)}
+      <path d="M-28-26 0-41 28-26 0-11Z" fill="currentColor"/>
+      <path d="M-42-6 0 16 42-6M-42 7 0 29 42 7M-42 20 0 42 42 20"/>
+    </g>
+  ) : name === 'client-handbook' ? (
+    <g transform="rotate(-8 80 74)">
+      <path fill="currentColor" d="M15 36Q44 23 80 44Q110 24 145 36V121Q108 111 80 128Q49 112 15 121Z"/>
+      {[1,-1].map(dir => <g transform={`translate(80,0) scale(${dir},1)`}>
+        {[0,4,8].map(i => <path d={`M0 49Q28 ${17-i} ${60-i} ${41-i}V${116-i}Q24 ${104-i*2} 0 124Z`} fill="white"/>)}
+        {Array.from({length:10},(_,i) => <path d={`M6 ${50+i*6.2} Q28 ${32+i*6.2} 46 ${41+i*6.2}`} stroke-width=".85"/>)}
+      </g>)}
+      <path d="M110 49v86l-7-8-6 8V52Z" fill="currentColor"/>
+    </g>
+  ) : (
+    <g>
+      <path d="M34 139Q87 83 112 22M47 123Q45 83 35 59M71 93Q103 76 134 74M84 72Q79 40 75 25"/>
+      {[[44,111,-31],[43,93,5],[74,90,72],[88,82,107],[39,74,-24],[84,69,-23],[87,67,59],[101,42,54],[107,35,16],[115,77,62],[128,75,93],[54,114,59]].map(([x,y,r],i) =>
+        <g transform={`translate(${x},${y}) rotate(${r})`}>
+          <path d="M0 0Q-14-18 1-37Q13-12 0 0Z" fill={i%3===0?'white':'currentColor'}/>
+          <path d="M0 0Q1-14 0-30" stroke={i%3===0?'currentColor':'white'} stroke-width=".8"/>
+        </g>)}
+      <ellipse cx="63" cy="85" rx="6" ry="9" fill="currentColor"/><ellipse cx="74" cy="76" rx="5" ry="8"/>
+    </g>
+  )}
+</svg>

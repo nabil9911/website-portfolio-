@@ -1,0 +1,18 @@
+---
+// Product cover. Shows `src` when an image is set, otherwise a typographic cover.
+interface Props { title: string; category: string; price: string; src?: string; class?: string; }
+const { title, category, price, src, class: cls = '' } = Astro.props;
+---
+<div class={`pcover ${cls}`}>
+  {src ? (
+    <img src={src} alt={`${title} cover`} loading="lazy" width="1200" height="1500" />
+  ) : (
+    <>
+      <div class="pc-top"><span>{category}</span><span>Nabil</span></div>
+      <div>
+        <div class="pc-title">{title}</div>
+        <div class="pc-price">{price}</div>
+      </div>
+    </>
+  )}
+</div>

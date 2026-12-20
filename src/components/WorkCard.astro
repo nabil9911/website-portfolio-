@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+interface Props { item: CollectionEntry<'work'>; }
+const { item } = Astro.props;
+const d = item.data;
+---
+<a href={`/work/${item.id}`} class="card reveal" data-category={d.category}>
+  <Cover title={d.title} src={d.cover} url={d.url} size="sm" />
+  <div class="card-meta"><span class="tag">{d.category}</span><span>{d.year}</span></div>
+  <h3>{d.title}</h3>
+  <p>{d.summary}</p>
+</a>
