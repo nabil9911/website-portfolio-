@@ -3,7 +3,20 @@ interface Props { name: string }
 const { name } = Astro.props;
 ---
 <svg viewBox="0 0 160 148" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
-  {name === 'astro-starter' ? (
+  {name === 'shotmask' ? (
+    <g transform="rotate(-6 80 74)">
+      <rect x="22" y="30" width="116" height="88" rx="6" fill="white"/>
+      <path d="M22 46H138"/>
+      <circle cx="32" cy="38" r="2.4" fill="currentColor"/><circle cx="40" cy="38" r="2.4"/><circle cx="48" cy="38" r="2.4"/>
+      <path d="M34 60H74M34 72H58" stroke-width=".9"/>
+      <rect x="80" y="55" width="44" height="10" fill="currentColor"/>
+      <rect x="62" y="68" width="50" height="9" fill="currentColor"/>
+      <path d="M34 86H96M34 98H70" stroke-width=".9"/>
+      <rect x="100" y="81" width="26" height="9" fill="currentColor"/>
+      <rect x="74" y="94" width="40" height="9" fill="currentColor"/>
+      <path d="M12 20V10H24M148 20V10H136M12 128V138H24M148 128V138H136" stroke-width="2"/>
+    </g>
+  ) : name === 'astro-starter' ? (
     <g transform="translate(80,74) rotate(-10)">
       {[-2,-1,0,1,2].map(i => <path d="M-54 0 0-28 54 0 0 28Z" transform={`translate(0,${i*13})`} fill="white"/>)}
       <path d="M-28-26 0-41 28-26 0-11Z" fill="currentColor"/>
