@@ -66,6 +66,9 @@ header>*,footer>* {pointer-events:auto}
 .walls,.breeze,.front,.room,.gallery-ui {position:absolute;inset:0;pointer-events:none}
 .grounds,.porch,.interior,.doors {position:absolute;left:50%;top:0;width:1672px;height:941px;transform-origin:0 0}
 .drawing {width:100%;height:100%;display:block;user-select:none;pointer-events:none}
+.birds {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#24231f;stroke:none}
+.birds .tail {fill:none;stroke:#6d6a62;stroke-width:.7}
+.birds .shine,.birds .belly {fill:none;stroke:#f4f2ea;stroke-width:.55;opacity:.85}
 .grounds {transform:translate(-50%,0) scale(1);mask-image:linear-gradient(transparent,#000 19%,#000 89%,transparent 100%)}
 .walls {background:white}
 .facade-target {position:absolute;inset:28% 12% 16%;pointer-events:auto;cursor:pointer;clip-path:polygon(0 34%,10% 0,20% 22%,41% 22%,50% 0,59% 22%,77% 22%,88% 0,100% 37%,100% 100%,0 100%)}

@@ -64,6 +64,10 @@ const email = 'nabilmtq19@gmail.com';
       <div class="walls" aria-hidden="true">
         <div class="grounds">
           <img class="drawing" fetchpriority="high" src="/house/garden.webp" alt="" width="1672" height="941" />
+          <svg class="birds" viewBox="0 0 1672 941" aria-hidden="true">
+            <!-- Covers the swallows drawn into the picture; birds.ts redraws them so they can fly. -->
+            <rect x="1018" y="276" width="82" height="70" fill="#fefefe" />
+          </svg>
           <div class="facade-target" data-go="gallery"></div>
         </div>
         <div class="porch">
@@ -169,6 +173,6 @@ const email = 'nabilmtq19@gmail.com';
     <style>.tools,footer,.pin,.enter,.room,.doors,.porch{display:none}#journey{height:100vh}</style>
     <nav class="fallback"><a href="/products">Products</a> · <a href="/work">Projects</a> · <a href="/about">About</a> · <a href={`mailto:${email}`}>Contact</a></nav>
   </noscript>
-  <script>import '../scripts/house';</script>
+  <script>import '../scripts/house'; import '../scripts/birds';</script>
 </body>
 </html>
