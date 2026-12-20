@@ -48,6 +48,8 @@ const email = 'nabilmtq19@gmail.com';
       <section class="room" aria-label="The gallery" inert>
         <div class="interior">
           <img class="drawing" src="/house/gallery.webp" alt="" width="1672" height="941" />
+          <!-- Framed portrait resting on the side table beside the hydrangea vase. -->
+          <img class="table-photo" src="/house/table-photo.webp" alt="" width="295" height="335" aria-hidden="true" />
           {collections.map(({id,items}, group) =>
             <div class="exhibits" data-group={id} hidden={group !== 0}>
               {items.map(({id:slug,data},i) => (

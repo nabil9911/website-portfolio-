@@ -127,6 +127,8 @@ em {font-weight:500}
 .invitation svg {position:absolute;top:85%;left:-24px;width:65px;height:auto;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px white);stroke-width:2}
 .room {overflow:hidden;background:#faf9f6}
 .interior {container-type:inline-size}
+/* Drawing px: framed portrait resting on the round side table beside the hydrangea vase. */
+.table-photo {position:absolute;left:1570.5px;top:632.25px;width:55px;height:63px;display:block;pointer-events:none;user-select:none;filter:grayscale(1)}
 .room:not([inert]) .print,.gallery-ui:not([inert]) button {pointer-events:auto}
 .print {position:absolute;top:28.75%;height:29.1%;width:11.05%;left:calc(27.08% + var(--slot) * 17.45%);display:flex;align-items:center;justify-content:space-between;text-align:center;flex-direction:column;padding:1.25% .64%;gap:.28cqw;animation:ink .45s both;transition:background .3s}
 .print:hover,.print:focus-visible {background:#eeeae1}
