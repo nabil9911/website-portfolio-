@@ -1,15 +1,22 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { renderInteriors, lookAt, lookBy, turnBy } from './interiors';
+
+import { itinerary, names, pathTo, type Room } from '../data/tour';
 
 const el = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!;
 const all = (selector:string) => Array.from(document.querySelectorAll<HTMLElement>(selector));
 const root = document.documentElement;
 const dialog = el<HTMLDialogElement>('dialog');
-const room = el('.room'), interior = el('.interior'), gallery = el('.gallery-ui');
+const foyer = el('.foyer'), gallery = el('.gallery-ui');
+const rooms = all('.room');
 const walls = el('.walls'), garden = el('.grounds'), porch = el('.porch'), doors = el('.doors');
 const front = el('.front'), enter = el('.enter'), breeze = el('.breeze');
-const pins = [el('.bio'),el('.mail')];
+const mailbox = el('.mailbox');
 const leaves = all('.doors div');
 const prompt = el('.prompt'), skip = el('.skip');
+const stops:readonly string[] = itinerary;
+root.style.setProperty('--steps',String(stops.length-1));
+const isRoom=(s:string):s is Room=>stops.includes(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-aspect-ratio: 7/10)');
 const { lerp, smoothstep, clamp } = MathUtils;
@@ -18,7 +25,7 @@ const point = new Vector3();
 let width=0, height=0, distance=0, focal=0, frame=0, previous=0;
 let progress=0, section='', pointer=0, sway=0, targetPan=0, pan=0;
 let collection='products', selection=1;
-let flight: {from:number;to:number;start:number;duration:number} | null = null;
+let flight: {sample:(u:number)=>number;start:number;duration:number} | null = null;
 
 // Both drawings share a 2.2 m tall front door. Project the facade, porch
 // and far wall separately so the room stays behind the hinged door leaves.
@@ -33,24 +40,43 @@ function project(x:number,y:number,z:number) {
 function plane(node:HTMLElement, w:number, x:number, y:number, origin:number) {
   node.style.transform = `translate3d(${x-width/2-w/2}px,${y-w*origin/1672}px,0) scale(${w/1672})`;
 }
-function showSection(next:string) {
-  if(next===section) return;
+const navigation:Record<Room,[Room,Room]> = {
+  garden:['gallery','gallery'], gallery:['living-room','garden'],
+  'living-room':['stairs','gallery'], stairs:['upstairs','living-room'],
+  kitchen:['stairs','upstairs'], upstairs:['bedroom','stairs'],
+  bathroom:['upstairs','bedroom'], bedroom:['upstairs','garden'],
+};
+const roomNumbers:Record<Room,string>={garden:'01',gallery:'02', 'living-room':'03',stairs:'04',kitchen:'05',upstairs:'06',bathroom:'07',bedroom:'08'};
+function showSection(t:number) {
+  const index=Math.floor(t+.13);
+  const room=itinerary[index];
+  const transit=t-index>.13;
+  const inside=t>=.87;
+  const next=transit?(inside?'walk-'+index:'porch'):room;
+  if(next===section)return;
   section=next;
-  const inside = next==='gallery';
   root.classList.toggle('inside',inside);
   root.classList.toggle('walking',next==='porch');
-  room.inert=gallery.inert=!inside;
+  root.classList.toggle('at-end',next==='bedroom');
+  rooms.forEach(node=>node.inert=transit || !(room==='gallery'?node===foyer:node.classList.contains(room)));
+  gallery.inert=next!=='gallery';
   front.inert=next!=='garden';
   enter.inert=inside;
-  el('.place').textContent=inside?'The gallery':next==='garden'?'Front garden':'Doorstep';
-  el('#number').textContent=inside?'03':next==='garden'?'01':'02';
-  el('.direction').textContent=inside?'Scroll to leave':'Scroll to enter';
-  prompt.dataset.go=inside?'garden':'gallery';
-  skip.dataset.go=inside?'garden':'gallery';
-  skip.firstChild!.textContent=inside?'Back outside ':'Skip to gallery ';
+  const [ahead,back]=transit && inside ? [itinerary[index+1],room] : navigation[room];
+  el('.place').textContent=next==='porch'?'Doorstep':names[room];
+  el('#number').textContent=roomNumbers[room];
+  el('.direction').textContent=inside?names[ahead]:'Scroll to enter';
+  prompt.dataset.go=ahead;
+  skip.dataset.go=back;
+  skip.firstChild!.textContent=(!inside?'Skip to gallery':back==='garden'?'Back outside':
+    back==='stairs'&&room==='upstairs'?'Downstairs':names[back])+' ';
+  all('nav [data-go]').forEach(link=>{
+    if(link.dataset.go===room)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
 }
-function draw() {
-  const t=reduce.matches ? Number(progress>=.5) : progress;
+function draw(dt=0) {
+  const t=reduce.matches ? Math.round(progress) : progress;
   const near=smoothstep(t,0,.54), crossing=smoothstep(t,.54,.92);
   const short=height<540 && width>height;
   const portrait=width/height<.83;
@@ -73,6 +99,12 @@ function draw() {
     const dx=faceW/1672, gap=hingeSpan*focal/z, tall=doorHeight*focal/z;
     const blend=smoothstep(t,.26,.39);
     plane(garden,faceW,center.x,center.y,705);
+    // Keep the whole box on the near hedge even on narrow phones. Use the
+    // initial crop so its base stays fixed to the path as the camera advances.
+    const halfBox=62, swayRoom=11;
+    const postOffset=Math.min(230, (width/2-12)*1672/startW-halfBox-swayRoom);
+    mailbox.style.left=(836+postOffset)+'px';
+    mailbox.inert=center.x+(postOffset-halfBox)*dx>=width || blend>.5;
     const fills=porchW>width+4 && porchW*419/1672>height-center.y && porchW*521/1672>center.y;
     garden.hidden=fills;
     plane(porch,porchW,center.x,center.y,521);
@@ -81,13 +113,6 @@ function draw() {
     porch.style.setProperty('--fade',fills?'0%':feather+'%');
     const faded=1-smoothstep(t,.005,.135);
     front.style.opacity=breeze.style.opacity=String(faded);
-    // About floats on the facade; Contact sits on the door of the post box
-    // on the right lawn behind the boxwood hedge (drawing 1086, 780).
-    pins.forEach((node,i)=>{
-      const x=center.x+(i?250:-496)*dx;
-      node.style.left=clamp(x, width*.117, width*.883)+'px';
-      node.style.top=center.y-(i ? -75 : portrait?135:180)*dx+'px';
-    });
     enter.style.left=center.x+'px';
     enter.style.top=center.y+'px';
     enter.style.width=Math.max(94,Math.min(width,gap))+'px';
@@ -107,23 +132,11 @@ function draw() {
     } else walls.style.clipPath='none';
   }
 
-  // The prints are anchored to the illustrated wall, including on phones
-  // where the viewer moves sideways to see the adjacent frames.
-  const single=compact.matches;
-  const finalW=single ? clamp(4.2*width,2*height,2.35*height) : Math.min(Math.max(width,2.04*height),width*2.01,height*2.42);
-  const wallDepth=6;
-  const travel=smoothstep(t,.49,1);
-  camera.position.set(0,0,wallDepth*.27*(1-travel));
-  camera.clearViewOffset();
-  camera.updateMatrixWorld();
-  const roomW=project(finalW*wallDepth/(2*focal),0,-wallDepth).x*2-width;
-  const wallY=height*lerp(.425,.465,travel);
-  const roomX=width/2 - roomW*pan*(292/1672);
-  plane(interior,roomW,roomX,wallY,408);
-  el('.gallery-title').style.top=(wallY - roomW*221/1672)+'px';
-  gallery.style.opacity=String(smoothstep(t,.765,.91));
-  el('.track').style.setProperty('--progress',String(.1+.9*t));
-  showSection(t<.11?'garden':t<.865?'porch':'gallery');
+  // The interior planes are completely occluded until the front door opens.
+  if(t>.44 && renderInteriors(t,width,height,compact.matches,pan,dt,reduce.matches)) request();
+  if(t<=.44) gallery.style.opacity='0';
+  el('.track').style.setProperty('--progress',String(.05+.95*t/(stops.length-1)));
+  showSection(t);
 }
 function tick(now:number) {
   frame=0;
@@ -131,35 +144,41 @@ function tick(now:number) {
   previous=now;
   if(flight) {
     const u=clamp((now-flight.start)/flight.duration,0,1);
-    window.scrollTo(0,lerp(flight.from,flight.to,smoothstep(u,0,1))*distance);
+    window.scrollTo(0,flight.sample(smoothstep(u,0,1))*distance);
     if(u===1) flight=null;
   }
-  const target=clamp(scrollY/distance,0,1);
+  const target=clamp(scrollY/distance,0,stops.length-1);
   progress=reduce.matches||flight ? target:MathUtils.damp(progress,target,12,dt/1000);
   sway=reduce.matches?0:MathUtils.damp(sway,pointer,5,dt/1000);
   pan=reduce.matches?targetPan:MathUtils.damp(pan,targetPan,9,dt/1000);
   if(Math.abs(target-progress)<.0004)progress=target;
   if(!reduce.matches&&Math.abs(sway-pointer)<.002)sway=pointer;
   if(Math.abs(pan-targetPan)<.001)pan=targetPan;
-  draw();
-  if(progress===0 && !flight && ['#gallery','#work','#products'].includes(location.hash)){
-    history.replaceState(null,'',location.pathname+location.search);
-  }
+  draw(dt);
+  if(!flight && stops.includes(section) && !document.querySelector('dialog[open]')) setAddress(section);
   if(flight || progress!==target || pan!==targetPan || (!reduce.matches && sway!==pointer)) request();
 }
 function request() { if(!frame)frame=requestAnimationFrame(tick) }
+function setAddress(where:string) {
+  const hash=where==='garden'?'':'#'+(where==='gallery' && collection==='work'?'work':where);
+  if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
+}
 function go(where:string, immediate=false) {
   if(dialog.open)dialog.close();
-  const to=where==='garden'?0:1;
-  if(immediate || reduce.matches || Math.abs(progress-to)<.02) {
+  if(!isRoom(where))return;
+  // Each room has a short stationary interval on either side of its stop.
+  // Normalize this interval so fractional scroll pixels never add a side trip.
+  const start=isRoom(section)?Math.round(progress):progress;
+  const {to,length,sample}=pathTo(start,where);
+  if(immediate || reduce.matches || length<.02) {
     flight=null;
     window.scrollTo(0,to*distance);
     progress=to;
     draw();
   } else {
-    flight={from:progress,to,start:performance.now(),duration:1000+Math.abs(progress-to)*2400};
+    flight={sample,start:performance.now(),duration:Math.min(6200,850+length*(Math.min(to,progress)<1?2200:1650))};
   }
-  history.replaceState(null,'',to?(collection==='work'?'#work':'#gallery'):location.pathname+location.search);
+  setAddress(where);
   request();
 }
 function exhibits() {
@@ -185,11 +204,12 @@ function step(by:number) {
   exhibits();
 }
 function resize() {
-  const oldDistance=distance;
   width=root.clientWidth;
   height=el('.viewport').clientHeight;
-  distance=Math.max(1,el('#journey').offsetHeight-innerHeight);
-  if(oldDistance && !flight && progress>.99)window.scrollTo(0,distance);
+  distance=Math.max(1,(el('#journey').offsetHeight-innerHeight)/(stops.length-1));
+  // Browsers can clamp scrollY to the new document height before resize.
+  // Keep the camera at its current point along the walk, including the last room.
+  if(!flight)window.scrollTo(0,progress*distance);
   focal=height/(2*Math.tan(MathUtils.degToRad(camera.fov/2)));
   camera.aspect=width/height;
   exhibits();
@@ -198,21 +218,27 @@ function resize() {
 }
 function openPanel(name:string) {
   flight=null;
+  if(name.startsWith('story-')){
+    lookAt(Number(name.slice(6)));
+    request();
+  }
   all('[data-view]').forEach(view=>view.hidden=view.dataset.view!==name);
-  dialog.setAttribute('aria-label',name==='art'?el('article:not([hidden]) h2').textContent!:el('[data-view]:not([hidden]) .kicker').textContent!);
+  const view=el('[data-view]:not([hidden])');
+  dialog.setAttribute('aria-label',(view.querySelector('article:not([hidden]) h2, :scope > h2') || view.querySelector('.kicker'))!.textContent!);
   if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
   el('.close').focus();
 }
 all('[data-go]').forEach(button=>button.addEventListener('click',event=>{
   event.preventDefault();
-  go(button.dataset.go!,button===skip && button.dataset.go==='gallery');
+  go(button.dataset.go!,button===skip && (section==='garden'||section==='porch'));
 }));
 function inspectItem(index:number) {
   const count=all(`[data-group="${collection}"] .print`).length;
   selection=(index+count)%count;
   exhibits();
-  all('article').forEach(item=>item.hidden=item.dataset.art!==collection+'-'+selection);
-  const name=el('article:not([hidden]) h2').textContent!;
+  all('[data-art]').forEach(item=>item.hidden=item.dataset.art!==collection+'-'+selection);
+  const name=el('[data-art]:not([hidden]) h2').textContent!;
   if(!dialog.open)openPanel('art');
   else dialog.setAttribute('aria-label',name);
   dialog.scrollTop=0;
@@ -236,6 +262,14 @@ all('[data-collection]').forEach(button=>button.addEventListener('click',()=>{
   history.replaceState(null,'','#'+collection);
 }));
 all('[data-step]').forEach(button=>button.addEventListener('click',()=>step(Number(button.dataset.step))));
+all('[data-pan]').forEach(button=>button.addEventListener('click',()=>{
+  turnBy(Number(button.dataset.pan));
+  request();
+}));
+all('[data-look]').forEach(button=>button.addEventListener('click',()=>{
+  lookBy(Number(button.dataset.look));
+  request();
+}));
 dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()});
 dialog.addEventListener('close',()=>{
   if(['#contact','#about','#menu'].includes(location.hash))history.replaceState(null,'',location.pathname);
@@ -257,25 +291,43 @@ window.addEventListener('touchstart',e=>{
 },{passive:true});
 window.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-startX;
-  if(!dialog.open && compact.matches && section==='gallery' && Math.abs(dx)>50 &&
-      Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-startY)*1.5) step(dx<0?1:-1);
+  if(document.querySelector('dialog[open]') || Math.abs(dx)<50 ||
+    Math.abs(dx)<Math.abs(e.changedTouches[0].clientY-startY)*1.5)return;
+  if(compact.matches && section==='gallery')step(dx<0?1:-1);
+  if(section==='bedroom'){ lookBy(dx<0?1:-1); request() }
+  if(section==='kitchen'||section==='bathroom'){ turnBy(dx<0?1:-1);request() }
 },{passive:true});
 window.addEventListener('keydown',e=>{
   if(dialog.open)return;
   if(['ArrowUp','ArrowDown','Home','End','PageUp','PageDown',' '].includes(e.key))flight=null;
   if(section==='gallery' && compact.matches && ['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1);
-  if(e.key==='Escape' && progress>0)go('garden');
+  if(section==='bedroom' && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    lookBy(e.key==='ArrowLeft'?-1:1);
+    request();
+  }
+  if((section==='kitchen'||section==='bathroom') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    turnBy(e.key==='ArrowLeft'?-1:1);
+    request();
+  }
+  if(e.key==='Escape' && progress>0){
+    const back=section==='bedroom'?'upstairs':section==='bathroom'?'upstairs':section==='kitchen'?'stairs':skip.dataset.go;
+    go(section==='porch'?'garden':back!);
+  }
 });
 function route(){
   const id=location.hash.slice(1);
+  if(id==='about')go('living-room',true);
   if(['menu','about'].includes(id))openPanel(id);
   if(['gallery','products','work'].includes(id)) {
     collection=id==='work'?'work':'products';
     exhibits();
-    window.scrollTo(0,distance);
-    progress=1;draw();
-  }
+    pan=targetPan;
+    go('gallery',true);
+  } else if(stops.includes(id))go(id,true);
 }
+// A saved pixel offset can point to a different room after a rotation or
+// a motion preference change. Restore the room from its URL instead.
+history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 resize();
 route();

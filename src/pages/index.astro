@@ -1,7 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Print from '../components/Print.astro';
+import Keepsake from '../components/Keepsake.astro';
+import HouseTour from '../components/HouseTour.astro';
+import HouseDoor from '../components/HouseDoor.astro';
+import { names } from '../data/tour';
+import Television from '../components/Television.astro';
 import '../styles/house.css';
+import '../styles/rooms.css';
 import '../styles/postbox.css';
 
 const products = (await getCollection('products')).sort((a, b) => Number(b.id === 'shotmask') - Number(a.id === 'shotmask') || a.id.localeCompare(b.id));
@@ -11,6 +17,13 @@ const collections = [
   { id: 'work', label: 'Projects', items: work },
 ];
 const email = 'nabilmtq19@gmail.com';
+// Positions in the original 2688 × 1512 bedroom drawing.
+const stories = [
+  { x: 345, pinY: 1236, crop: [0, 100], title: 'Basketball', text: 'When I need a break from the screen, I head to the court. Basketball helps me stay calm, make quick decisions, and work with my teammates when the game gets tight.' },
+  { x: 1042, pinY: 946, crop: [37, 70], title: 'My desk', text: 'This is where I turn ideas into working projects. I build interactive websites, browser extensions, and tools that make everyday tasks easier.' },
+  { x: 1840, pinY: 1098, crop: [72, 91], title: 'Gaming', text: 'I play games to unwind. I love the stories and the strategy, and the way a game leads me from one scene to the next often gives me ideas for the websites I build.' },
+  { x: 2563, pinY: 1100, crop: [100, 91], title: 'Psychology', text: 'I like reading about how people make decisions and form habits. When I’m designing a page, I try to picture what someone will notice first and where they might hesitate.' },
+];
 ---
 <!doctype html>
 <html lang="en" data-type="portfolio">
@@ -45,11 +58,37 @@ const email = 'nabilmtq19@gmail.com';
 
   <main id="journey">
     <div class="viewport" id="garden">
-      <section class="room" aria-label="The gallery" inert>
-        <div class="interior">
-          <img class="drawing" src="/house/gallery.webp" alt="" width="1672" height="941" />
-          <!-- Framed portrait resting on the side table beside the hydrangea vase. -->
-          <img class="table-photo" src="/house/table-photo.webp" alt="" width="295" height="335" aria-hidden="true" />
+      <section class="living-room room" aria-label="Living room" inert hidden>
+        <div class="living-view interior">
+          <img class="drawing" src="/house/living-room.webp" alt="A sunlit living room with a television and a wooden door" width="1672" height="941" fetchpriority="low" />
+          <Television projects={work} />
+          <button class="pin bio" data-panel="about" aria-label="About Nabil" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="3.7"/><path d="M4.5 21v-1c0-4 3-6 7.5-6s7.5 2 7.5 6v1Z"/></svg><span>About me</span>
+          </button>
+          <HouseDoor to="stairs" />
+        </div>
+      </section>
+      <HouseTour />
+      <section class="bedroom room" aria-label="Nabil’s room" inert hidden>
+        <div class="bedroom-view interior">
+          <img class="drawing" src="/house/bedroom.webp" alt="Nabil’s bedroom with a desk, a basketball hoop and a reading corner" width="2688" height="1512" fetchpriority="low" />
+          <Keepsake />
+          {stories.map(({x,pinY,title},i) =>
+            <button class="story-pin" data-panel={`story-${i}`} data-x={x} aria-label={title} aria-haspopup="dialog" style={`left:${x/2688*100}%;top:${pinY/1512*100}%`}>
+              <b>0{i+1}</b><span>{title}</span>
+            </button>
+          )}
+        </div>
+        <div class="look-around" aria-label="Look around the bedroom" role="group">
+          <button aria-label="Look left" data-look="-1"><svg><use href="#arrow"/></svg></button>
+          <button class="current-story" data-panel="story-1" aria-live="polite" aria-haspopup="dialog">My desk</button>
+          <button aria-label="Look right" data-look="1"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </section>
+      <div class="swing" hidden aria-hidden="true"><div></div></div>
+      <section class="foyer room" aria-label="The gallery" inert>
+        <div class="foyer-view interior">
+          <img class="drawing" src="/house/foyer.webp" alt="Three framed exhibits and an archway to the living room" width="2688" height="1512" />
           {collections.map(({id,items}, group) =>
             <div class="exhibits" data-group={id} hidden={group !== 0}>
               {items.map(({id:slug,data},i) => (
@@ -62,9 +101,12 @@ const email = 'nabilmtq19@gmail.com';
               ))}
             </div>
           )}
+          <button class="passage" data-go="living-room" aria-label="Walk into the living room">
+            <span><svg><use href="#arrow"/></svg></span>
+          </button>
         </div>
       </section>
-      <div class="walls" aria-hidden="true">
+      <div class="walls">
         <div class="grounds">
           <img class="drawing" fetchpriority="high" src="/house/garden.webp" alt="" width="1672" height="941" />
           <svg class="birds" viewBox="0 0 1672 941" aria-hidden="true">
@@ -72,8 +114,10 @@ const email = 'nabilmtq19@gmail.com';
             <rect x="1018" y="276" width="82" height="70" fill="#fefefe" />
           </svg>
           <div class="facade-target" data-go="gallery"></div>
-          <!-- The post box stands beside the front path; clicking it opens the contact post box. -->
-          <div class="mailbox" data-postbox><img src="/house/mailbox.webp" alt="" width="300" height="436" /></div>
+          <button class="mailbox" data-postbox aria-label="Contact Nabil via the post box" aria-haspopup="dialog">
+            <img src="/house/mailbox.webp" alt="" width="560" height="840" draggable="false" />
+            <span>Contact</span>
+          </button>
         </div>
         <div class="porch">
           <img class="drawing" src="/house/entry.webp" alt="" width="1672" height="941" />
@@ -92,12 +136,7 @@ const email = 'nabilmtq19@gmail.com';
           <h1>Nabil’s <em>House</em></h1>
           <p>Front-end developer <svg><use href="#star" /></svg> Portfolio</p>
         </div>
-        <button class="pin bio" data-panel="about" aria-label="About Nabil" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="3.7"/><path d="M4.5 21v-1c0-4 3-6 7.5-6s7.5 2 7.5 6v1Z"/></svg><span>About me</span>
-        </button>
-        <button class="pin mail" data-postbox aria-label="Contact Nabil" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Contact</span>
-        </button>
+
       </div>
       <button class="enter" data-go="gallery" aria-label="Enter the house">
         <span class="knock"><svg><use href="#arrow"/></svg></span>
@@ -132,14 +171,41 @@ const email = 'nabilmtq19@gmail.com';
   <dialog aria-label="House menu">
     <form method="dialog"><button class="close">Close <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
     <div data-view="menu">
-      <p class="kicker">House index</p>
-      <nav>
-        <button data-go="garden">Front garden</button>
-        <button data-go="gallery">The gallery</button>
-        <a href="/work">Projects</a><a href="/products">Products</a>
-        <button data-panel="about">About me</button><button data-postbox>Contact</button>
+      <p class="kicker">House tour</p>
+      <nav aria-label="Explore the house">
+        {[
+          { floor:'Ground floor', rooms:['garden','gallery','living-room','stairs','kitchen'] },
+          { floor:'Second floor', rooms:['upstairs','bathroom','bedroom'] },
+        ].map(({floor,rooms}) =>
+          <div class="floor">
+            <p>{floor}</p>
+            {rooms.map(id=><button data-go={id}>{names[id as keyof typeof names]} <svg><use href="#arrow"/></svg></button>)}
+          </div>
+        )}
+        <div class="links"><a href="/work">Projects</a><a href="/products">Products</a><button data-postbox>Contact</button></div>
       </nav>
     </div>
+    <div data-view="keepsake" hidden>
+      <p class="kicker">A keepsake</p>
+      <Keepsake enlarged />
+    </div>
+    {stories.map(({crop,title,text},i) =>
+      <div data-view={`story-${i}`} hidden>
+        <p class="kicker">Nabil’s room &nbsp; / &nbsp; 0{i+1}</p>
+        <div class="detail-sketch">
+          <div style={`transform:translate(-${crop[0]*.75}%,-${crop[1]*.76}%)`}>
+            {i===1 && <Keepsake />}
+          </div>
+        </div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        {i===1 && <div class="links"><a href="/work">Projects →</a><a href="/products">Products →</a></div>}
+        <div class="browse">
+          <button data-panel={`story-${(i+stories.length-1)%stories.length}`}>← Previous</button>
+          <button data-panel={`story-${(i+1)%stories.length}`}>Next →</button>
+        </div>
+      </div>
+    )}
     <div data-view="about" hidden>
       <p class="kicker">About me</p>
       <div class="portrait"><img src="/foto.jpg" alt="M. Nabil Muttaqin" width="80" height="80" /></div>
@@ -235,7 +301,7 @@ const email = 'nabilmtq19@gmail.com';
     </div>
   </dialog>
   <noscript>
-    <style>.tools,footer,.pin,.enter,.room,.doors,.porch{display:none}#journey{height:100vh}</style>
+    <style>.tools,footer,.pin,.mailbox,.enter,.room,.doors,.porch{display:none}#journey{height:100vh}</style>
     <nav class="fallback"><a href="/products">Products</a> · <a href="/work">Projects</a> · <a href="/about">About</a> · <a href={`mailto:${email}`}>Contact</a></nav>
   </noscript>
   <script>import '../scripts/house'; import '../scripts/birds'; import '../scripts/postbox';</script>

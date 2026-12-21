@@ -57,11 +57,11 @@ footer>* {background:#fffefae6;border-radius:50px;padding:0 12px;box-shadow:0 0 
 .mouse::before {content:"";width:2px;height:6px;background:var(--ink);margin-top:4px;animation:roll 2s infinite}
 @keyframes roll {0%,100% {transform:translateY(0)}60%{transform:translateY(6px)}}
 .prompt svg {width:16px;transform:rotate(90deg)}
-.inside .prompt svg {transform:rotate(-90deg)}
-.inside .mouse::before {animation-direction:reverse}
+.at-end .prompt svg {transform:rotate(-90deg)}
+.at-end .mouse::before {animation-direction:reverse}
 
 /* The camera looks straight down the path. All layers use the same optical center. */
-#journey {height:440svh}
+#journey {height:calc(100svh + var(--steps,9) * 235svh)}
 .viewport {position:fixed;inset:0;overflow:hidden;isolation:isolate;background:white}
 .viewport::after {content:"";position:absolute;inset:0;background:#fcf8ec;opacity:.32;mix-blend-mode:multiply;pointer-events:none}
 .walls,.breeze,.front,.room,.gallery-ui {position:absolute;inset:0;pointer-events:none}
@@ -74,16 +74,14 @@ footer>* {background:#fffefae6;border-radius:50px;padding:0 12px;box-shadow:0 0 
 .walls {background:white}
 .facade-target {position:absolute;inset:28% 12% 16%;pointer-events:auto;cursor:pointer;clip-path:polygon(0 34%,10% 0,20% 22%,41% 22%,50% 0,59% 22%,77% 22%,88% 0,100% 37%,100% 100%,0 100%)}
 .walking .facade-target {pointer-events:none}
-/* Drawing px: stands on the right lawn behind the boxwood hedge beside the lamp,
-   door-centre x 1086, y 780, 76×110 px. Inside every crop, phones included. */
-.mailbox {position:absolute;left:1052px;top:716px;width:76px;height:110px;pointer-events:auto;cursor:pointer}
-.mailbox img {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.2px #fffefab3);transition:filter .25s}
-.mailbox:hover img {filter:drop-shadow(0 0 2px #fffefa) contrast(1.06) brightness(1.03)}
-.walking .mailbox {pointer-events:none}
-.viewport:has(.mailbox:hover) .pin.mail {background:var(--ink);color:white;scale:1.09}
-.viewport:has(.mailbox:hover) .pin.mail span {opacity:1;translate:0 0}
-.pin.mail {width:30px;height:30px}
-.pin.mail svg {width:15px;height:15px}
+/* Anchor the plinth to the near edge of the path in the garden drawing. */
+.mailbox {position:absolute;bottom:65px;width:124px;transform:translateX(-50%);pointer-events:auto}
+.mailbox::before {content:"";position:absolute;inset:91% 0 -2% -24%;background:radial-gradient(ellipse,#211e19a8 0%,#302f2b52 42%,transparent 72%);transform:rotate(-5deg)}
+.mailbox img {position:relative;display:block;width:100%;height:auto;filter:drop-shadow(-2px 3px 2px #221f1a55);transition:filter .25s}
+.mailbox:is(:hover,:focus-visible) img {filter:drop-shadow(-2px 3px 2px #221f1a66) brightness(1.13) contrast(1.08)}
+.mailbox span {position:absolute;left:50%;bottom:100%;background:var(--ink);color:white;padding:6px 15px;border-radius:3px;font-size:17px;opacity:0;translate:-50% 6px;transition:.2s;pointer-events:none}
+.mailbox:is(:hover,:focus-visible) span {opacity:1;translate:-50% 0}
+.mailbox[inert] {pointer-events:none}
 .porch {
   opacity:0;
   mask-image:linear-gradient(90deg, transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent),
@@ -126,26 +124,24 @@ em {font-weight:500}
 .knock svg {width:24px;height:24px;transform:rotate(-90deg);stroke-width:1.8}
 .invitation {position:absolute;left:calc(50% + 58px);bottom:77%;width:max-content;font:600 28px/1 var(--hand);transform:rotate(-7deg);text-shadow:0 0 3px white,0 0 6px white,0 0 10px white;background:radial-gradient(ellipse closest-side,#fffefae8,transparent)}
 .invitation svg {position:absolute;top:85%;left:-24px;width:65px;height:auto;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px white);stroke-width:2}
-.room {overflow:hidden;background:#faf9f6}
-.interior {container-type:inline-size}
-/* Drawing px: framed portrait resting on the round side table beside the hydrangea vase. */
-.table-photo {position:absolute;left:1570.5px;top:632.25px;width:55px;height:63px;display:block;pointer-events:none;user-select:none;filter:grayscale(1)}
-.room:not([inert]) .print,.gallery-ui:not([inert]) button {pointer-events:auto}
-.print {position:absolute;top:28.75%;height:29.1%;width:11.05%;left:calc(27.08% + var(--slot) * 17.45%);display:flex;align-items:center;justify-content:space-between;text-align:center;flex-direction:column;padding:1.25% .64%;gap:.28cqw;animation:ink .45s both;transition:background .3s}
+.room {overflow:clip}
+.interior {container-type:inline-size;left:0}
+.room:not([inert]) :is(a,button):not([inert]),.gallery-ui:not([inert]) button {pointer-events:auto}
+.print {position:absolute;top:42.86%;height:17.35%;width:6%;left:calc(27.09% + var(--slot) * 10.49%);display:flex;align-items:center;justify-content:space-between;text-align:center;flex-direction:column;padding:.58% .22%;gap:.14cqw;animation:ink .45s both;transition:background .3s}
 .print:hover,.print:focus-visible {background:#eeeae1}
-.print img {width:100%;height:6.7cqw;object-fit:cover;filter:grayscale(1);transition:.3s}
-.print>svg {height:6.8cqw;width:100%;stroke-width:1.35;transition:transform .35s}
+.print img {width:100%;height:3.5cqw;object-fit:cover;filter:grayscale(1);transition:.3s}
+.print>svg {height:3.8cqw;width:100%;stroke-width:1.35;transition:transform .35s}
 .print:hover>svg {transform:translateY(-3px) scale(1.05)}
 .print:hover img {filter:grayscale(0)}
-.print strong {font:600 1.6cqw/.96 var(--serif);letter-spacing:-.05em;text-wrap:balance}
-.edition,.caption {font-size:.67cqw;letter-spacing:.11em}
+.print strong {font:600 1.12cqw/.96 var(--serif);letter-spacing:-.05em;text-wrap:balance}
+.edition,.caption {font-size:.53cqw;letter-spacing:.06em}
 .caption {gap:.3cqw}
-.caption svg {width:.9cqw;height:.9cqw;transform:rotate(-45deg)}
+.caption svg {width:.65cqw;height:.65cqw;transform:rotate(-45deg)}
 .gallery-ui {opacity:0}
-.gallery-title {position:absolute;text-align:center;width:100%;transform:translateY(-50%)}
+.gallery-title {position:absolute;text-align:center;width:max-content;transform:translate(-50%,-50%)}
 h2 {font-size:clamp(44px,5vw,88px)}
-.gallery-title h2 {font-size:clamp(38px,6.9vh,96px)}
-.switch,.pager {justify-content:center;gap:26px;margin-top:1.3vh}
+.gallery-title h2 {font-size:clamp(36px,6.3vh,96px)}
+.switch,.pager {justify-content:center;gap:26px;margin-top:.5vh}
 .switch button {font-weight:600;font-size:15px;position:relative;min-height:36px;color:#65635f}
 .switch button[aria-pressed=true] {color:var(--ink)}
 .switch button::after {content:"";position:absolute;inset:auto 0 1px;border-bottom:1.5px solid;transform:scaleX(0);transition:transform .25s}
@@ -165,9 +161,6 @@ h2 {font-size:clamp(44px,5vw,88px)}
 }
 @media(min-aspect-ratio: 197/100){
   .grounds {mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 19%,#000 95%,transparent);mask-composite:intersect}
-}
-@media(min-aspect-ratio: 12/5), (min-aspect-ratio: 7/10) and (max-aspect-ratio: 1/1) {
-  .interior {mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
 }
 .inside header,.inside footer,.walking header,.walking footer {background:none}
 .inside .signature,.walking .signature,.inside .tools,.walking .tools,.inside footer>*,.walking footer>* {background:var(--paper);border-radius:50px;box-shadow:0 0 0 9px var(--paper)}
@@ -237,12 +230,12 @@ article ul {line-height:1.8;padding-left:19px;font-size:15px}
   header,footer {font-size:12px}
   .position,.audio-label {display:none}
   .prompt {position:static;transform:none}
-  .pager {bottom:17%;padding:0}
+  .pager {bottom:max(2.8svh,env(safe-area-inset-bottom));padding:0}
   .pin {width:32px;height:32px}
   .knock {width:38px;height:38px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::after,*::before {animation:none!important;transition:none!important}
   .breeze {display:none}
-  #journey {height:185svh}
+  #journey {height:calc(100svh + var(--steps,9) * 85svh)}
 }

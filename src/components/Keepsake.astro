@@ -1,0 +1,15 @@
+---
+interface Props { enlarged?: boolean }
+const { enlarged = false } = Astro.props;
+const Container = enlarged ? 'div' : 'button';
+---
+<Container class={enlarged ? 'keepsake' : 'table-photo'}
+  {...enlarged ? {} : { 'data-panel':'keepsake', 'aria-label':'Look closer at the framed portrait', 'aria-haspopup':'dialog' }}>
+  <span class:list={{'photo-frame': !enlarged}}>
+    <span class="photo-window">
+      <span class="animated-photo">
+        <img src="/house/portrait.webp" alt="A watercolor portrait of a couple with a bouquet" width="1024" height="1536" draggable="false" />
+      </span>
+    </span>
+  </span>
+</Container>

@@ -1,0 +1,147 @@
+/* The hole in each drawing exposes the next room at its own depth. */
+.foyer-view>.drawing {
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+    84.35% 43.7%,84.74% 40%,85.5% 36%,86.3% 32.9%,87.5% 29.1%,
+    88.8% 26.1%,90% 24%,91.5% 22.5%,92.5% 24.4%,93.3% 27.5%,93.95% 32%,
+    93.95% 92.4%,84.35% 89.55%,84.35% 43.7%);
+}
+.swing {position:absolute;overflow:hidden;pointer-events:none;transform-origin:0 0;perspective:630px;perspective-origin:50% 35%}
+.swing div {height:100%;transform-origin:right;backface-visibility:hidden;filter:grayscale(1)}
+.table-photo {position:absolute;width:3.65%;left:32.88%;bottom:33%;transform:translateX(-50%)}
+.photo-frame {
+  display:block;aspect-ratio:295/335;background:url('/house/table-photo.webp') center/contain no-repeat;
+  filter:grayscale(1) drop-shadow(1px 2px 1px #281f1566);transition:scale .24s;transform-origin:bottom;
+}
+.photo-frame .photo-window {
+  display:block;width:100%;height:100%;position:relative;
+  clip-path:polygon(28.6% 15.8%,82% 18.6%,72.6% 83.5%,16.5% 79.8%);
+  background:var(--paper);
+}
+.table-photo:is(:hover,:focus-visible) .photo-frame {scale:1.13}
+dialog [data-view="keepsake"] {
+  display:flex;flex-direction:column;height:calc(100% - 44px);margin:0;padding-top:clamp(12px,3svh,32px);
+}
+[data-view="keepsake"] .kicker {margin-bottom:clamp(12px,3svh,28px)}
+.keepsake {flex:1;container-type:size;display:flex;justify-content:center;filter:drop-shadow(0 8px 12px #3d2a181f)}
+.keepsake>span {width:min(100%,66.66cqh)}
+.animated-photo {display:block;position:relative;aspect-ratio:2/3}
+.animated-photo img {display:block;width:100%;height:auto;user-select:none}
+.photo-frame .animated-photo {position:absolute;width:70%;left:15%;top:12%;transform:rotate(5deg)}
+/* Only the hand-drawn eyelid cels change. The rest of the portrait stays still. */
+.animated-photo::before,.animated-photo::after {
+  content:"";position:absolute;inset:0;background:url('/house/blink.webp') center/100% 100%;opacity:0;
+  mask-image:radial-gradient(ellipse 4.4% 2.2% at 47% 23.5%,black 66%,transparent),
+    radial-gradient(ellipse 5.2% 2.45% at 58% 18.6%,black 68%,transparent);
+  animation:blink 5.8s -4s infinite;
+}
+.animated-photo::after {
+  mask-image:radial-gradient(ellipse 4.6% 2.2% at 32.5% 38%,black 68%,transparent),
+    radial-gradient(ellipse 5.15% 2.2% at 45% 39.4%,black 70%,transparent);
+  animation-duration:6.7s;animation-delay:-3.1s;
+}
+@keyframes blink {0%,95%,100%{opacity:0}96.1%,97.8%{opacity:1}}
+
+.passage {position:absolute;display:grid;place-items:center;left:84.35%;top:32%;width:9.6%;height:57%}
+.climb {left:41%;top:29%;width:18%;height:40%}
+.stairs-view::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url('/house/landing.webp') 563px 11px/546px auto no-repeat;
+  clip-path:polygon(699px 56px,974px 56px,974px 176px,946px 204px,946px 279px,727px 279px,727px 205px,699px 176px);
+  filter:grayscale(1);z-index:1;
+}
+.return-hall {left:74%;top:33%;width:7%;height:30%}
+.return-hall svg {rotate:180deg}
+.passage strong {position:absolute;top:calc(100% + 12px);font-size:13px;font-weight:600;color:var(--ink);background:var(--paper);box-shadow:0 1px 6px #0002;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.living-view .bio {left:44%;top:34%;transform:translate(-50%,-50%) scale(var(--unit));width:max-content;padding:0 15px;display:flex;gap:9px;border-radius:32px}
+.living-view .bio span {position:static;padding:0;opacity:1;translate:none;background:none;color:inherit;font-size:14px}
+.passage span,.story-pin b {
+  display:grid;place-items:center;border:1px solid;border-radius:50%;background:var(--paper);width:42px;height:42px;
+  box-shadow:0 0 0 4px #fff9,0 3px 9px #0003;transition:color .2s,background .2s;
+}
+.passage span {transform:scale(var(--unit));position:relative}
+.passage span::before {content:"";position:absolute;inset:-6px;border:1.5px solid white;border-radius:50%;animation:ring 2.8s infinite}
+.passage svg {transform:rotate(-90deg);width:23px;height:23px}
+.passage:is(:hover,:focus-visible) span,.story-pin:is(:hover,:focus-visible) b {background:var(--ink);color:var(--paper)}
+.room[inert] :is(.passage,.story-pin,.look-around,.bio,.pan-controls,.landing-choices,.side-trip) {visibility:hidden;pointer-events:none}
+.story-pin {position:absolute;transform:translate(-50%,-50%) scale(var(--unit));width:48px;height:48px;display:grid;place-items:center}
+.story-pin b {width:34px;height:34px;font-size:13px}
+.story-pin:not([data-panel="story-1"])::before {content:"";position:absolute;top:50%;width:100px;height:125px}
+.story-pin:not([data-panel="story-1"])::after {content:"";position:absolute;top:calc(50% + 17px);width:1px;height:20px;background:var(--ink);box-shadow:1px 0 var(--paper)}
+.story-pin span {position:absolute;bottom:calc(100% + 6px);white-space:nowrap;font-size:14px;font-weight:600;background:var(--paper);padding:5px 12px;border-radius:3px;opacity:0;transition:opacity .22s}
+.story-pin:is(:hover,:focus-visible) span {opacity:1}
+.detail-sketch {position:relative;width:100%;aspect-ratio:1.85;overflow:clip}
+.detail-sketch>div {position:absolute;inset:0 auto auto 0;width:400%;aspect-ratio:16/9;background:url('/house/bedroom.webp') center/100%}
+.look-around {display:flex;align-items:center;position:absolute;left:50%;top:max(12svh,90px);transform:translateX(-50%);border:1px solid;border-radius:40px;background:var(--paper);font-size:14px}
+.look-around button {min-width:46px;height:46px;display:grid;place-items:center}
+.look-around button:first-child svg,.remote button:first-child svg {transform:rotate(180deg)}
+.look-around .current-story {width:105px;font-weight:600}
+/* The basketball and the reading table occupy the lower corners. */
+@media(min-width:761px) and (min-height:541px) {
+  .at-end .position {position:fixed;top:max(2.8svh,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+  .at-end .skip {margin-left:auto}
+}
+
+/* Exact inner edges of the television in the 1672 × 941 illustration. */
+.television {position:absolute;left:576px;top:400px;width:320px;height:177px;color:white;text-align:center}
+.television :focus-visible {outline:2px solid white;outline-offset:-4px}
+.tv-start,.channels a {display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tv-start {width:100%;height:100%;font:600 32px/1.2 var(--hand);gap:12px;transition:background .2s}
+.tv-start svg {width:44px;height:44px;transition:scale .25s}
+.tv-start:hover {background:#0003}
+.tv-start:hover svg {scale:1.12}
+.broadcast {height:100%;display:flex;flex-direction:column;background:#141413;animation:tune-in .32s both}
+@keyframes tune-in {from {transform:scaleY(.02);filter:brightness(4)}}
+.channels,.channels a {position:relative;flex:1;display:flex}
+.channels img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.42)}
+.channels strong,.channels small {position:relative;text-shadow:0 2px 6px black}
+.channels strong {display:flex;gap:6px;align-items:center;font:600 31px/1 var(--serif);letter-spacing:-.035em}
+.channels strong svg {transform:rotate(-45deg)}
+.channels small {position:absolute;top:10px;left:15px;font-size:13px;letter-spacing:.15em}
+.remote {display:flex;justify-content:space-around}
+.remote button {flex:1;min-height:49px;display:grid;place-items:center}
+.remote svg {width:25px;height:25px}
+.remote .tv-off svg {width:20px;height:20px}
+.remote button:hover,.channels a:hover {background:#fff2}
+.channels a:hover img {filter:grayscale(.3) brightness(.42)}
+
+.side-trip,.landing-choices,.pan-controls {display:none}
+.pan-controls,.landing-choices button,.side-trip {
+  align-items:center;gap:9px;background:var(--paper);color:var(--ink);border:1px solid;
+  border-radius:30px;box-shadow:0 1px 6px #0002;font-size:14px;font-weight:600;
+}
+.pan-controls,.landing-choices,.side-trip {position:absolute;top:max(12svh,88px);left:50%;transform:translateX(-50%)}
+.pan-controls:not([hidden]) {display:flex}
+.pan-controls button {width:46px;height:46px;display:grid;place-items:center}
+.pan-controls button:disabled {opacity:.3;cursor:default}
+.pan-controls .recenter {width:auto;opacity:1}
+.pan-controls .recenter:not(:disabled) {text-decoration:underline;text-underline-offset:4px}
+.return-hall[inert] {visibility:hidden}
+.pan-controls button:first-child svg,.landing-choices button:first-child svg {rotate:180deg}
+.landing-choices button,.side-trip {padding:0 15px;height:44px;white-space:nowrap}
+.landing-choices button {display:flex}
+@media(max-aspect-ratio:11/10) {
+  .stairs .room-door,.kitchen .return-hall {display:none}
+  .side-trip {display:flex;top:66%;left:auto;right:var(--edge);transform:none;z-index:1}
+}
+@media(max-aspect-ratio:4/5) {
+  .upstairs .room-door,.living-room .room-door,.foyer .passage {display:none}
+  .landing-choices {display:flex;gap:12px}
+}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:3/2) {
+  .foyer .passage[inert] {visibility:hidden}
+}
+dialog [data-view="menu"] {margin:2vh 0 0}
+[data-view="menu"] nav {display:block}
+[data-view="menu"] nav>* {font:inherit;letter-spacing:normal;translate:none}
+[data-view="menu"] .floor {margin-bottom:clamp(18px,3.7svh,38px)}
+[data-view="menu"] .floor p {font:600 11px/1.6 "DM Sans Variable",sans-serif;text-transform:uppercase;letter-spacing:.15em;color:#626059;margin-bottom:8px}
+.floor button {display:flex;align-items:center;gap:16px;width:100%;min-height:42px;font:500 clamp(29px,4.6svh,44px)/1.2 var(--serif);letter-spacing:-.04em}
+.floor button svg {opacity:0;transition:opacity .2s}
+.floor button[aria-current],.floor button:is(:hover,:focus-visible) {font-style:italic}
+.floor button[aria-current] svg,.floor button:is(:hover,:focus-visible) svg {opacity:1}
+.floor button[aria-current] svg {rotate:-45deg}
+@media(max-height:540px) and (orientation:landscape) {
+  .look-around {top:13px}
+  .look-around button {height:38px;min-width:36px}
+  .story-pin[data-panel="story-0"] {margin-top:-26px}
+}

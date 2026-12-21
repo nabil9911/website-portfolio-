@@ -1,0 +1,42 @@
+---
+import HouseDoor from './HouseDoor.astro';
+import { names } from '../data/tour';
+---
+<section class="stairs room" aria-label="Stair hall" inert hidden>
+  <div class="stairs-view interior">
+    <img class="drawing" src="/house/stairs.webp" width="1672" height="941" alt="Carpeted staircase with a kitchen door to its right" fetchpriority="low" />
+    <button class="passage climb" data-go="upstairs" aria-label="Go upstairs">
+      <span><svg><use href="#arrow"/></svg><strong>Upstairs</strong></span>
+    </button>
+    <HouseDoor to="kitchen"/>
+  </div>
+  <button class="side-trip" data-go="kitchen">Kitchen <svg><use href="#arrow"/></svg></button>
+</section>
+<section class="upstairs room" aria-label="Second floor landing" inert hidden>
+  <div class="landing-view interior">
+    <img class="drawing" src="/house/landing.webp" width="1672" height="941" alt="Two upstairs doors with a vase of lilies between them" fetchpriority="low" />
+    <HouseDoor to="bathroom"/>
+    <HouseDoor to="bedroom"/>
+  </div>
+  <div class="landing-choices">
+    <button data-go="bathroom"><svg><use href="#arrow"/></svg> Bathroom</button>
+    <button data-go="bedroom">Nabil’s room <svg><use href="#arrow"/></svg></button>
+  </div>
+</section>
+{(['kitchen','bathroom'] as const).map(name=>
+  <section class={`${name} room`} aria-label={names[name]} inert hidden>
+    <div class="interior">
+      <img class="drawing" src={`/house/${name}.webp`} width="1672" height="941" fetchpriority="low"
+        alt={name==='kitchen'?'Kitchen with a kettle on the range, a breakfast table and a sleeping cat':'A clawfoot bathtub by the upstairs window'} />
+      {name==='kitchen' &&
+        <button class="passage return-hall" data-go="stairs" aria-label="Return to the stair hall">
+          <span><svg><use href="#arrow"/></svg><strong>Stair hall</strong></span>
+        </button>}
+    </div>
+    <div class="pan-controls" role="group" aria-label={`Look around the ${name}`}>
+      <button data-pan="-1" aria-label="Look left"><svg><use href="#arrow"/></svg></button>
+      <button class="recenter" data-pan="0" aria-label={`Center the view of the ${name}`}>{names[name]}</button>
+      <button data-pan="1" aria-label="Look right"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+)}

@@ -1,0 +1,9 @@
+---
+import {doors, names, type Door} from '../data/tour';
+interface Props { to: Door }
+const {to} = Astro.props;
+const {x,y,width,height} = doors[to];
+---
+<button class="passage room-door" data-go={to} aria-label={`Enter ${names[to]}`} style={`left:${x}px;top:${y}px;width:${width}px;height:${height}px`}>
+  <span><svg><use href="#arrow"/></svg><strong>{names[to]}</strong></span>
+</button>

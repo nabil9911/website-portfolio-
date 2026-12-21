@@ -1,0 +1,6 @@
+private-photos/
+.env*
+.claude/
+node_modules/
+.astro/
+dist/
