@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Print from '../components/Print.astro';
 import Keepsake from '../components/Keepsake.astro';
 import HouseTour from '../components/HouseTour.astro';
-import HouseDoor from '../components/HouseDoor.astro';
 import { names } from '../data/tour';
 import Television from '../components/Television.astro';
 import '../styles/house.css';
@@ -60,12 +59,18 @@ const stories = [
     <div class="viewport" id="garden">
       <section class="living-room room" aria-label="Living room" inert hidden>
         <div class="living-view interior">
-          <img class="drawing" src="/house/living-room.webp" alt="A sunlit living room with a television and a wooden door" width="1672" height="941" fetchpriority="low" />
+          <img class="drawing" src="/house/salon.webp" alt="The television between an open garden terrace and the stairs to the second floor" width="1672" height="941" fetchpriority="low" />
           <Television projects={work} />
-          <button class="pin bio" data-panel="about" aria-label="About Nabil" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="3.7"/><path d="M4.5 21v-1c0-4 3-6 7.5-6s7.5 2 7.5 6v1Z"/></svg><span>About me</span>
+          <button class="passage to-path" data-go="garden-path" aria-label="Walk out to the garden path">
+            <span><svg><use href="#arrow"/></svg><strong>Garden path</strong></span>
           </button>
-          <HouseDoor to="stairs" />
+          <button class="passage to-steps" data-go="upstairs" aria-label="Walk upstairs">
+            <span><svg><use href="#arrow"/></svg><strong>Upstairs</strong></span>
+          </button>
+        </div>
+        <div class="landing-choices">
+          <button data-go="garden-path"><svg><use href="#arrow"/></svg> Garden path</button>
+          <button data-go="upstairs">Upstairs <svg><use href="#arrow"/></svg></button>
         </div>
       </section>
       <HouseTour />
@@ -136,7 +141,16 @@ const stories = [
           <h1>Nabil’s <em>House</em></h1>
           <p>Front-end developer <svg><use href="#star" /></svg> Portfolio</p>
         </div>
-
+        <button class="garden-sign" data-go="garden-path" aria-label="Take the garden path to the sea">
+          <svg viewBox="0 0 160 120" aria-hidden="true">
+            <path d="M81 35h13l-1 82-12-2z" fill="#bcbab3"/>
+            <path d="M84 51v60m6-52-1 54M83 59l10 4v-8" stroke-width=".9"/>
+            <path d="M3 31 30 7h123l1 42-125 4Z" fill="var(--paper)" stroke-width="2"/>
+            <path d="M12 31 32 11h116l1 34-118 3Z" stroke-width=".9"/>
+            <path d="M28 32q4-4 8 0t8 0 8 0m-21 5q4-4 8 0t8 0m-7-23-1 14h-8ZM43 19l-1 9h8Z"/>
+            <text x="56" y="37" fill="currentColor" stroke="none">Sea garden</text>
+          </svg>
+        </button>
       </div>
       <button class="enter" data-go="gallery" aria-label="Enter the house">
         <span class="knock"><svg><use href="#arrow"/></svg></span>
@@ -174,8 +188,9 @@ const stories = [
       <p class="kicker">House tour</p>
       <nav aria-label="Explore the house">
         {[
-          { floor:'Ground floor', rooms:['garden','gallery','living-room','stairs','kitchen'] },
+          { floor:'Ground floor', rooms:['gallery','living-room','stairs','kitchen'] },
           { floor:'Second floor', rooms:['upstairs','bathroom','bedroom'] },
+          { floor:'Outdoors', rooms:['garden','garden-path','sea-garden'] },
         ].map(({floor,rooms}) =>
           <div class="floor">
             <p>{floor}</p>

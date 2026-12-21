@@ -62,7 +62,7 @@ footer>* {background:#fffefae6;border-radius:50px;padding:0 12px;box-shadow:0 0 
 
 /* The camera looks straight down the path. All layers use the same optical center. */
 #journey {height:calc(100svh + var(--steps,9) * 235svh)}
-.viewport {position:fixed;inset:0;overflow:hidden;isolation:isolate;background:white}
+.viewport {position:fixed;inset:0;overflow:clip;isolation:isolate;background:white}
 .viewport::after {content:"";position:absolute;inset:0;background:#fcf8ec;opacity:.32;mix-blend-mode:multiply;pointer-events:none}
 .walls,.breeze,.front,.room,.gallery-ui {position:absolute;inset:0;pointer-events:none}
 .grounds,.porch,.interior,.doors {position:absolute;left:50%;top:0;width:1672px;height:941px;transform-origin:0 0}

@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { renderInteriors, lookAt, lookBy, turnBy } from './interiors';
 
-import { itinerary, names, pathTo, type Room } from '../data/tour';
+import { routes, names, routeTo, type Room, type Route } from '../data/tour';
 
 const el = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!;
 const all = (selector:string) => Array.from(document.querySelectorAll<HTMLElement>(selector));
@@ -14,9 +14,10 @@ const front = el('.front'), enter = el('.enter'), breeze = el('.breeze');
 const mailbox = el('.mailbox');
 const leaves = all('.doors div');
 const prompt = el('.prompt'), skip = el('.skip');
-const stops:readonly string[] = itinerary;
+let active:Route='main';
+let stops:readonly Room[]=routes.main;
 root.style.setProperty('--steps',String(stops.length-1));
-const isRoom=(s:string):s is Room=>stops.includes(s);
+const isRoom=(s:string):s is Room=>Object.hasOwn(names,s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-aspect-ratio: 7/10)');
 const { lerp, smoothstep, clamp } = MathUtils;
@@ -25,7 +26,7 @@ const point = new Vector3();
 let width=0, height=0, distance=0, focal=0, frame=0, previous=0;
 let progress=0, section='', pointer=0, sway=0, targetPan=0, pan=0;
 let collection='products', selection=1;
-let flight: {sample:(u:number)=>number;start:number;duration:number} | null = null;
+let flight: {from:number;to:number;start:number;duration:number;continueTo?:Room} | null = null;
 
 // Both drawings share a 2.2 m tall front door. Project the facade, porch
 // and far wall separately so the room stays behind the hinged door leaves.
@@ -42,14 +43,15 @@ function plane(node:HTMLElement, w:number, x:number, y:number, origin:number) {
 }
 const navigation:Record<Room,[Room,Room]> = {
   garden:['gallery','gallery'], gallery:['living-room','garden'],
-  'living-room':['stairs','gallery'], stairs:['upstairs','living-room'],
+  'living-room':['upstairs','gallery'], stairs:['upstairs','living-room'],
   kitchen:['stairs','upstairs'], upstairs:['bedroom','stairs'],
   bathroom:['upstairs','bedroom'], bedroom:['upstairs','garden'],
+  'garden-path':['sea-garden','living-room'], 'sea-garden':['garden-path','living-room'],
 };
-const roomNumbers:Record<Room,string>={garden:'01',gallery:'02', 'living-room':'03',stairs:'04',kitchen:'05',upstairs:'06',bathroom:'07',bedroom:'08'};
+const roomNumbers:Record<Room,string>={garden:'01',gallery:'02', 'living-room':'03',stairs:'04',kitchen:'05',upstairs:'06',bathroom:'07',bedroom:'08','garden-path':'09','sea-garden':'10'};
 function showSection(t:number) {
   const index=Math.floor(t+.13);
-  const room=itinerary[index];
+  const room=stops[index];
   const transit=t-index>.13;
   const inside=t>=.87;
   const next=transit?(inside?'walk-'+index:'porch'):room;
@@ -57,19 +59,22 @@ function showSection(t:number) {
   section=next;
   root.classList.toggle('inside',inside);
   root.classList.toggle('walking',next==='porch');
-  root.classList.toggle('at-end',next==='bedroom');
+  root.classList.toggle('at-end',index===stops.length-1);
+  root.classList.toggle('in-bedroom',next==='bedroom');
   rooms.forEach(node=>node.inert=transit || !(room==='gallery'?node===foyer:node.classList.contains(room)));
   gallery.inert=next!=='gallery';
   front.inert=next!=='garden';
-  enter.inert=inside;
-  const [ahead,back]=transit && inside ? [itinerary[index+1],room] : navigation[room];
-  el('.place').textContent=next==='porch'?'Doorstep':names[room];
+  const turning=active==='outside' && next==='porch';
+  enter.inert=inside||turning;
+  const [ahead,back]=transit && (inside||turning) ? [stops[index+1],room] : navigation[room];
+  const returnTo=active==='outside' && !transit && inside?'garden':back;
+  el('.place').textContent=next==='porch'&&!turning?'Doorstep':names[room];
   el('#number').textContent=roomNumbers[room];
-  el('.direction').textContent=inside?names[ahead]:'Scroll to enter';
+  el('.direction').textContent=inside||turning?names[ahead]:'Scroll to enter';
   prompt.dataset.go=ahead;
-  skip.dataset.go=back;
-  skip.firstChild!.textContent=(!inside?'Skip to gallery':back==='garden'?'Back outside':
-    back==='stairs'&&room==='upstairs'?'Downstairs':names[back])+' ';
+  skip.dataset.go=returnTo;
+  skip.firstChild!.textContent=(!inside&&!turning?'Skip to gallery':returnTo==='garden'?(active==='outside'?'Front garden':'Back outside'):
+    back==='stairs'&&room==='upstairs'?'Downstairs':names[returnTo])+' ';
   all('nav [data-go]').forEach(link=>{
     if(link.dataset.go===room)link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
@@ -77,7 +82,9 @@ function showSection(t:number) {
 }
 function draw(dt=0) {
   const t=reduce.matches ? Math.round(progress) : progress;
-  const near=smoothstep(t,0,.54), crossing=smoothstep(t,.54,.92);
+  const onTrail=active==='outside';
+  const turn=onTrail?smoothstep(t,.13,.87):0;
+  const near=onTrail?0:smoothstep(t,0,.54), crossing=onTrail?0:smoothstep(t,.54,.92);
   const short=height<540 && width>height;
   const portrait=width/height<.83;
   const startW=Math.min(1.98*height, Math.max(width+24,height*(portrait?1.19:1.65)));
@@ -91,20 +98,24 @@ function draw(dt=0) {
   camera.setViewOffset(width,height,0,height/2-aimY,width,height);
   camera.updateMatrixWorld();
   const outside = t<.85;
+  // The path enters from the left as the facade moves out to the right.
+  const seam=turn*124-12;
+  walls.style.maskImage=onTrail?`linear-gradient(to right,transparent ${seam-11}%,black ${seam+11}%)`:'';
   walls.hidden=!outside;
   doors.hidden=!outside;
   if(outside) {
     const center=project(0,0,0);
+    center.x+=turn*width*.85;
     const faceW=focal*facade/z, porchW=focal*gate/z;
     const dx=faceW/1672, gap=hingeSpan*focal/z, tall=doorHeight*focal/z;
-    const blend=smoothstep(t,.26,.39);
+    const blend=onTrail?0:smoothstep(t,.26,.39);
     plane(garden,faceW,center.x,center.y,705);
     // Keep the whole box on the near hedge even on narrow phones. Use the
     // initial crop so its base stays fixed to the path as the camera advances.
     const halfBox=62, swayRoom=11;
     const postOffset=Math.min(230, (width/2-12)*1672/startW-halfBox-swayRoom);
     mailbox.style.left=(836+postOffset)+'px';
-    mailbox.inert=center.x+(postOffset-halfBox)*dx>=width || blend>.5;
+    mailbox.inert=turn>0 || center.x+(postOffset-halfBox)*dx>=width || blend>.5;
     const fills=porchW>width+4 && porchW*419/1672>height-center.y && porchW*521/1672>center.y;
     garden.hidden=fills;
     plane(porch,porchW,center.x,center.y,521);
@@ -118,7 +129,7 @@ function draw(dt=0) {
     enter.style.width=Math.max(94,Math.min(width,gap))+'px';
     enter.style.height=Math.max(90,Math.min(height,tall))+'px';
     enter.style.opacity=String(1-smoothstep(t,.18,.32));
-    const opening=smoothstep(t,.475,.72);
+    const opening=onTrail?0:smoothstep(t,.475,.72);
     doors.style.visibility=opening>0?'visible':'hidden';
     if(opening>0) {
       const l=center.x-gap/2, r=center.x+gap/2, top=center.y-tall/2, bottom=center.y+tall/2;
@@ -133,8 +144,8 @@ function draw(dt=0) {
   }
 
   // The interior planes are completely occluded until the front door opens.
-  if(t>.44 && renderInteriors(t,width,height,compact.matches,pan,dt,reduce.matches)) request();
-  if(t<=.44) gallery.style.opacity='0';
+  if((onTrail || t>.44) && renderInteriors(t,width,height,compact.matches,pan,dt,reduce.matches,active))request();
+  if(t<=.44 || onTrail)gallery.style.opacity='0';
   el('.track').style.setProperty('--progress',String(.05+.95*t/(stops.length-1)));
   showSection(t);
 }
@@ -144,8 +155,13 @@ function tick(now:number) {
   previous=now;
   if(flight) {
     const u=clamp((now-flight.start)/flight.duration,0,1);
-    window.scrollTo(0,flight.sample(smoothstep(u,0,1))*distance);
-    if(u===1) flight=null;
+    progress=lerp(flight.from,flight.to,smoothstep(u,0,1));
+    window.scrollTo(0,progress*distance);
+    if(u===1){
+      const {continueTo}=flight;
+      flight=null;
+      if(continueTo)go(continueTo);
+    }
   }
   const target=clamp(scrollY/distance,0,stops.length-1);
   progress=reduce.matches||flight ? target:MathUtils.damp(progress,target,12,dt/1000);
@@ -155,7 +171,10 @@ function tick(now:number) {
   if(!reduce.matches&&Math.abs(sway-pointer)<.002)sway=pointer;
   if(Math.abs(pan-targetPan)<.001)pan=targetPan;
   draw(dt);
-  if(!flight && stops.includes(section) && !document.querySelector('dialog[open]')) setAddress(section);
+  if(!flight && isRoom(section) && !document.querySelector('dialog[open]')){
+    if(active!=='main' && routes.main.includes(section) && target<=stops.indexOf(section)+.13)useRoute('main');
+    setAddress(section);
+  }
   if(flight || progress!==target || pan!==targetPan || (!reduce.matches && sway!==pointer)) request();
 }
 function request() { if(!frame)frame=requestAnimationFrame(tick) }
@@ -163,20 +182,45 @@ function setAddress(where:string) {
   const hash=where==='garden'?'':'#'+(where==='gallery' && collection==='work'?'work':where);
   if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
 }
+function useRoute(next:Route) {
+  if(active===next)return;
+  turnBy(0);
+  active=next;
+  stops=routes[next];
+  root.style.setProperty('--steps',String(stops.length-1));
+  distance=Math.max(1,(el('#journey').offsetHeight-innerHeight)/(stops.length-1));
+  window.scrollTo(0,progress*distance);
+  request();
+}
 function go(where:string, immediate=false) {
   if(dialog.open)dialog.close();
   if(!isRoom(where))return;
-  // Each room has a short stationary interval on either side of its stop.
-  // Normalize this interval so fractional scroll pixels never add a side trip.
-  const start=isRoom(section)?Math.round(progress):progress;
-  const {to,length,sample}=pathTo(start,where);
-  if(immediate || reduce.matches || length<.02) {
+  const next=routeTo(where,active==='outside'||progress<=.13);
+  const from=isRoom(section)?Math.round(progress):progress;
+  const snap=immediate || reduce.matches;
+  let continueTo:Room|undefined;
+  let destination=where;
+  // Walk back to the common junction before changing paths. A URL or
+  // reduced-motion jump can select the destination path immediately.
+  if(snap)useRoute(next);
+  else if(!stops.includes(where)){
+    let fork=0;
+    while(fork+1<stops.length && stops[fork+1]===routes[next][fork+1])fork++;
+    if(from<=fork+.13)useRoute(next);
+    else {
+      continueTo=where;
+      destination=stops[fork];
+    }
+  }
+  const to=stops.indexOf(destination);
+  const length=Math.abs(to-from);
+  if(snap || length<.02) {
     flight=null;
     window.scrollTo(0,to*distance);
     progress=to;
     draw();
   } else {
-    flight={sample,start:performance.now(),duration:Math.min(6200,850+length*(Math.min(to,progress)<1?2200:1650))};
+    flight={from,to,continueTo,start:performance.now(),duration:Math.min(6200,850+length*(Math.min(to,from)<1?2200:1650))};
   }
   setAddress(where);
   request();
@@ -295,7 +339,7 @@ window.addEventListener('touchend',e=>{
     Math.abs(dx)<Math.abs(e.changedTouches[0].clientY-startY)*1.5)return;
   if(compact.matches && section==='gallery')step(dx<0?1:-1);
   if(section==='bedroom'){ lookBy(dx<0?1:-1); request() }
-  if(section==='kitchen'||section==='bathroom'){ turnBy(dx<0?1:-1);request() }
+  if(section==='kitchen'||section==='bathroom'||section==='sea-garden'){ turnBy(dx<0?1:-1);request() }
 },{passive:true});
 window.addEventListener('keydown',e=>{
   if(dialog.open)return;
@@ -305,7 +349,7 @@ window.addEventListener('keydown',e=>{
     lookBy(e.key==='ArrowLeft'?-1:1);
     request();
   }
-  if((section==='kitchen'||section==='bathroom') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+  if((section==='kitchen'||section==='bathroom'||section==='sea-garden') && ['ArrowLeft','ArrowRight'].includes(e.key)){
     turnBy(e.key==='ArrowLeft'?-1:1);
     request();
   }
@@ -323,7 +367,7 @@ function route(){
     exhibits();
     pan=targetPan;
     go('gallery',true);
-  } else if(stops.includes(id))go(id,true);
+  } else if(isRoom(id))go(id,true);
 }
 // A saved pixel offset can point to a different room after a rotation or
 // a motion preference change. Restore the room from its URL instead.

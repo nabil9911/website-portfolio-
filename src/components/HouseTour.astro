@@ -4,11 +4,10 @@ import { names } from '../data/tour';
 ---
 <section class="stairs room" aria-label="Stair hall" inert hidden>
   <div class="stairs-view interior">
-    <img class="drawing" src="/house/stairs.webp" width="1672" height="941" alt="Carpeted staircase with a kitchen door to its right" fetchpriority="low" />
+    <img class="drawing" src="/house/salon.webp" width="1672" height="941" alt="Carpeted stairs leading to the upper landing" fetchpriority="low" />
     <button class="passage climb" data-go="upstairs" aria-label="Go upstairs">
       <span><svg><use href="#arrow"/></svg><strong>Upstairs</strong></span>
     </button>
-    <HouseDoor to="kitchen"/>
   </div>
   <button class="side-trip" data-go="kitchen">Kitchen <svg><use href="#arrow"/></svg></button>
 </section>
@@ -23,11 +22,30 @@ import { names } from '../data/tour';
     <button data-go="bedroom">Nabil’s room <svg><use href="#arrow"/></svg></button>
   </div>
 </section>
-{(['kitchen','bathroom'] as const).map(name=>
+<section class="garden-path room" aria-label="Garden path" inert hidden>
+  <div class="path-view interior">
+    <img class="drawing" src="/house/walkway.webp" width="1672" height="941" alt="A stone path through a rose arch leading to the sea" fetchpriority="low" />
+    <button class="passage to-sea" data-go="sea-garden" aria-label="Follow the path to the sea garden">
+      <span><svg><use href="#arrow"/></svg><strong>Sea garden</strong></span>
+    </button>
+  </div>
+</section>
+{(['kitchen','bathroom','sea-garden'] as const).map(name=>
   <section class={`${name} room`} aria-label={names[name]} inert hidden>
     <div class="interior">
-      <img class="drawing" src={`/house/${name}.webp`} width="1672" height="941" fetchpriority="low"
-        alt={name==='kitchen'?'Kitchen with a kettle on the range, a breakfast table and a sleeping cat':'A clawfoot bathtub by the upstairs window'} />
+      {name==='sea-garden' ? <>
+        <img class="drawing" src="/house/seascape.webp" width="1672" height="941" alt="A seaside garden with a lighthouse on the headland and a bench facing the waves" fetchpriority="low" />
+        <svg class="sailboat" viewBox="0 0 88 94" aria-hidden="true">
+          <g>
+            <path d="M46 5v67M46 7l10 2-10 3" fill="currentColor" />
+            <path d="M43 14Q25 38 14 64l30-3ZM49 19l2 42 23 4Q55 40 49 19Z" fill="#fffefa"/>
+            <path d="M41 22Q28 40 19 60l22-2m11-16 1 16 16 4M9 71l37-63 32 62M30 71l3-5h20l5 6" stroke-width=".8"/>
+            <path d="M8 70q34 5 70-1l-7 8q-24 2-55 0Z" fill="currentColor"/>
+          </g>
+          <path d="M2 78h29m7 0h24m-48 3h43m6 0h20m-50 4h36m-46 3h22m-7 4h17" stroke-width="1.3" opacity=".65"/>
+        </svg>
+      </> : <img class="drawing" src={`/house/${name}.webp`} width="1672" height="941" fetchpriority="low"
+        alt={name==='kitchen'?'Kitchen with a kettle on the range, a breakfast table and a sleeping cat':'A clawfoot bathtub by the upstairs window'} />}
       {name==='kitchen' &&
         <button class="passage return-hall" data-go="stairs" aria-label="Return to the stair hall">
           <span><svg><use href="#arrow"/></svg><strong>Stair hall</strong></span>
@@ -35,7 +53,7 @@ import { names } from '../data/tour';
     </div>
     <div class="pan-controls" role="group" aria-label={`Look around the ${name}`}>
       <button data-pan="-1" aria-label="Look left"><svg><use href="#arrow"/></svg></button>
-      <button class="recenter" data-pan="0" aria-label={`Center the view of the ${name}`}>{names[name]}</button>
+      <button class="recenter" data-pan="0" aria-label={`Center the view of the ${names[name]}`}>{name==='sea-garden'?'Ocean view':names[name]}</button>
       <button data-pan="1" aria-label="Look right"><svg><use href="#arrow"/></svg></button>
     </div>
   </section>
